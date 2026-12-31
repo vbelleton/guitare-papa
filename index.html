@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#6f1d2c">
-<title>La guitare, en douceur — pour Papa</title>
-<meta name="description" content="Quatre petits airs de guitare pour Papa, à jouer note à note, sans lire la musique. Fait par Victor.">
-<meta name="apple-mobile-web-app-title" content="Guitare de Papa">
+<title>La guitare, en douceur</title>
+<meta name="description" content="Quatre petits airs de guitare à jouer note à note, sans lire la musique.">
+<meta name="apple-mobile-web-app-title" content="Guitare en douceur">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%237c2231'/%3E%3Cg stroke='%23f9e9bd' stroke-width='3'%3E%3Cpath d='M18 8v48M28 8v48M38 8v48M48 8v48'/%3E%3C/g%3E%3Ccircle cx='28' cy='38' r='9' fill='%23d8a43f' stroke='%23541420' stroke-width='3'/%3E%3C/svg%3E">
 <style>
   :root {
@@ -39,7 +39,7 @@
   }
   .page { max-width: 980px; margin: 0 auto; padding: 0 18px 34px; }
 
-  /* Le grand rideau rouge, clin d'œil aux salles de cinéma d'Eddy Mitchell */
+  /* Le grand rideau rouge */
   .entete {
     position: relative;
     margin: 18px 0 26px;
@@ -378,6 +378,214 @@
     .entete::after { display: none; }
     .bouton { width: 100%; }
   }
+
+  /* ===== Sans défilement : trois écrans, un seul visible, hauteur de fenêtre ===== */
+  html, body { height: 100%; }
+  body { overflow: hidden; font-size: 19px; }
+  .page { height: 100dvh; display: flex; flex-direction: column; max-width: 1080px; padding: 10px 14px 12px; }
+  .entete { margin: 0; padding: 10px 20px 12px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 16px; border-radius: 20px; }
+  .entete::after { top: 8px; }
+  .bonjour { margin: 0; padding: 3px 12px; font-size: .88rem; }
+  h1 { margin: 0; font-size: clamp(1.5rem, 4.5vh, 2.1rem); }
+  .intro { flex: 1 1 22rem; font-size: .95rem; line-height: 1.35; }
+  .signature { margin: 0 0 0 auto; font-size: .9rem; }
+  .reprise { flex: 1 1 100%; margin: 6px 0 0; padding: 6px 12px; font-size: .95rem; }
+  .nav-etapes { display: flex; gap: 8px; margin: 10px 0; }
+  .nav-etape {
+    flex: 1; min-height: 52px; display: flex; align-items: center; justify-content: center; gap: 10px;
+    border: 2px solid var(--bord); border-radius: 14px; background: var(--carte); color: var(--encre);
+    font: 800 1.05rem/1.2 "Segoe UI", system-ui, sans-serif; cursor: pointer;
+  }
+  .nav-etape .numero { width: 1.7rem; height: 1.7rem; font-size: .95rem; background: var(--or-clair); color: var(--rouge-fonce); }
+  .nav-etape.actif { background: var(--rouge); border-color: var(--rouge); color: #fff8e8; }
+  .nav-etape.actif .numero { background: #fff8e8; }
+  main { flex: 1; min-height: 0; display: flex; position: relative; }
+  /* Écrans inactifs masqués mais gardant leur largeur : la tablature
+     alphaTab se dessine donc correctement même avant d'être montrée. */
+  .ecran { display: flex; flex-direction: column; position: absolute; inset: 0; width: 100%; visibility: hidden; pointer-events: none; }
+  .ecran.actif { position: relative; visibility: visible; pointer-events: auto; flex: 1; min-width: 0; min-height: 0; }
+  .bloc { margin: 0; padding: clamp(12px, 2.2vh, 20px) clamp(14px, 3vw, 26px); overflow: hidden; }
+  h2 { margin: 0 0 8px; font-size: clamp(1.25rem, 3.4vh, 1.55rem); }
+  .accordage-intro { margin: 0 0 8px; font-size: .95rem; line-height: 1.4; }
+  .accordage-etat { margin: 0 0 8px; }
+  .cordes-etat { margin: 0 0 10px; }
+  .cordes-etat li { padding: 4px 12px; }
+  .panneau, .accordage-panneau { gap: 10px; }
+  .carte-note { min-height: 0; padding: 10px 12px; }
+  .grand { font-size: clamp(2rem, 6.5vh, 3.4rem); line-height: 1.05; }
+  .position { min-height: 0; font-size: 1rem; }
+  .schema { margin: 6px auto 0; max-width: 300px; width: 100%; }
+  .schema-case { height: clamp(19px, 3.4vh, 28px); }
+  .schema-tete { margin-bottom: 2px; font-size: .74rem; }
+  .schema-legende { margin-top: 5px; font-size: .76rem; line-height: 1.3; }
+  .instruction { margin-top: 6px; font-size: .88rem; line-height: 1.35; }
+  .etat-micro { margin-top: 2px; font-size: .9rem; }
+  .justesse { margin: 14px 4px 4px; }
+  .volume-ligne { margin-top: 6px; }
+  #retour, #accordage-message { margin: 8px 4px; font-size: 1.08rem; }
+  .progres { margin: 0 2px 8px; }
+  .commandes { gap: 10px; }
+  .bouton { min-height: 52px; padding: 9px 18px; }
+  .discret { margin-top: 4px; }
+  .micro-note { margin: 4px auto 0; font-size: .78rem; }
+  .astuce { margin: 0 0 10px; padding: 8px 14px; font-size: .92rem; line-height: 1.35; }
+  .legende-partition { margin: 8px 2px 6px; font-size: .85rem; line-height: 1.3; }
+  .cadre { flex: 1; min-height: 64px; margin: 0; overflow: auto; scrollbar-width: none; }
+  .cadre::-webkit-scrollbar { display: none; }
+  .cartes { gap: 10px; }
+  .carte-exercice { min-height: 68px; padding: 10px 14px; }
+  details.aide { margin-top: 12px; }
+  details.aide summary { padding: 12px 0; }
+  .pied { margin: 12px 4px 0; font-size: .85rem; line-height: 1.45; }
+  .bravo {
+    position: absolute; inset: auto 14px 14px 14px; z-index: 20; margin: 0; padding: 18px;
+    box-shadow: 0 14px 34px rgba(70,38,20,.25);
+  }
+  .bravo-emoji { font-size: 2.2rem; }
+  .bravo h3 { font-size: 1.7rem; }
+  @media (max-width: 720px) {
+    body { font-size: 17px; }
+    .page { padding: 8px 10px 10px; }
+    .entete { padding: 8px 14px 10px; }
+    .intro { flex-basis: 100%; font-size: .88rem; }
+    .signature { display: none; }
+    .nav-etape { min-height: 48px; font-size: .98rem; gap: 7px; }
+    .panneau, .accordage-panneau { grid-template-columns: 1fr 1fr; }
+    .carte-note { min-height: 0; padding: 8px; }
+    .grand { font-size: 1.9rem; }
+    .schema { max-width: 190px; }
+    .schema-grille { grid-template-columns: 2.4rem repeat(6, 1fr); }
+    .schema-tete { margin-left: 2.4rem; }
+    .schema-case { height: 21px; }
+    .schema-legende { display: none; }
+    .instruction { font-size: .8rem; }
+    .accordage-intro { font-size: .88rem; }
+    .commandes .bouton { flex: 1 1 42%; width: auto; min-height: 50px; padding: 8px 10px; font-size: .98rem; }
+    .cartes { grid-template-columns: 1fr; }
+    .carte-exercice { min-height: 60px; }
+    #retour, #accordage-message { font-size: 1rem; }
+  }
+  @media (max-height: 760px) {
+    .intro { display: none; }
+    .schema-legende { display: none; }
+    .micro-note { display: none; }
+    .grand { font-size: clamp(1.8rem, 6vh, 2.8rem); }
+    .schema-case { height: clamp(17px, 3vh, 24px); }
+    .instruction { font-size: .84rem; }
+    .nav-etape { min-height: 46px; }
+    .bouton { min-height: 48px; }
+  }
+
+  /* Compression pour que la tablature et les boutons tiennent aussi dans l'écran */
+  .schema { max-width: 260px; }
+  .schema-case { height: clamp(17px, 2.9vh, 24px); }
+  .grand { font-size: clamp(1.9rem, 5.6vh, 2.9rem); }
+  .cadre { min-height: 78px; }
+  @media (max-width: 720px) {
+    h1 { font-size: 1.45rem; }
+    .intro { font-size: .84rem; }
+    .panneau, .accordage-panneau { grid-template-columns: 1.28fr .72fr; gap: 8px; }
+    .etiquette { font-size: .68rem; }
+    .position { font-size: .92rem; }
+    .schema { max-width: 210px; }
+    .schema-tete { font-size: .66rem; line-height: 1.15; }
+    .schema-etiquette { font-size: .68rem; white-space: nowrap; padding-right: 5px; }
+    .schema-nom { font-size: .68rem; }
+    .schema-case { height: 19px; }
+    .instruction { font-size: .76rem; line-height: 1.28; }
+    .etat-micro { font-size: .8rem; }
+    .reperes { font-size: .66rem; }
+    .astuce { font-size: .84rem; padding: 6px 10px; margin-bottom: 8px; }
+    .accordage-intro { font-size: .84rem; }
+    .commandes { gap: 8px; }
+    .commandes .bouton { flex: 1 1 29%; min-height: 54px; font-size: .86rem; line-height: 1.2; padding: 7px 6px; }
+    .legende-partition, .micro-note { display: none; }
+    .cadre { min-height: 62px; margin-top: 8px; }
+    .discret { font-size: .85rem; }
+    .lien-bouton { font-size: .82rem; padding: 4px 4px; }
+  }
+
+  /* Tenir dans 720 px de haut comme dans 768 : tailles plafonnées */
+  .schema { max-width: 235px; }
+  .schema-case { height: 17px; }
+  .grand { font-size: clamp(1.9rem, 5vh, 2.5rem); }
+  .carte-note { padding: 8px 12px; }
+  .instruction { font-size: .85rem; }
+  @media (max-height: 900px) {
+    .intro, .schema-legende, .micro-note { display: none; }
+  }
+  @media (max-width: 720px) {
+    .accordage-intro { display: none; }
+    .schema-case { height: 16px; }
+    .grand { font-size: 1.75rem; }
+    .instruction { font-size: .74rem; }
+    .commandes .bouton { flex: 1 1 21%; font-size: .8rem; min-height: 58px; }
+    .carte-exercice { min-height: 56px; }
+    .pied { display: none; }
+    details.aide { margin-top: 10px; }
+  }
+
+  .schema-etiquette, .schema-nom { line-height: 1; }
+  .schema-tete { line-height: 1.15; }
+  .cadre { min-height: 0; }
+
+  /* Ordinateur : tablature en colonne de droite, à hauteur du panneau de note */
+  @media (min-width: 721px) {
+    #ecran-jouer.actif {
+      display: grid; grid-template-columns: 1.08fr .92fr; column-gap: 16px;
+      grid-template-rows: auto auto minmax(0, 1fr) auto auto auto auto;
+    }
+    #ecran-jouer h2, #ecran-jouer .astuce, #ecran-jouer #retour,
+    #ecran-jouer .progres, #ecran-jouer .commandes, #ecran-jouer .discret { grid-column: 1 / -1; }
+    #ecran-jouer .panneau { grid-column: 1; grid-row: 3; align-self: start; }
+    #ecran-jouer .legende-partition { grid-column: 2; grid-row: 3; align-self: start; margin: 0 2px; }
+    #ecran-jouer .cadre { grid-column: 2; grid-row: 3; margin-top: 34px; min-height: 0; }
+    #ecran-jouer .micro-note { display: none; }
+  }
+  @media (max-width: 720px) {
+    .cadre { min-height: 56px; }
+  }
+
+  .ecran > * { flex-shrink: 0; }
+  .ecran > .cadre { flex-shrink: 1; }
+  #retour, #accordage-message { min-height: 0; }
+  @media (max-width: 720px) {
+    #retour, #accordage-message { font-size: .95rem; margin: 6px 2px; }
+    .astuce { font-size: .8rem; }
+  }
+
+  @media (max-width: 720px) {
+    .cadre { min-height: 42px; }
+    .discret { margin-top: 2px; }
+    .lien-bouton { font-size: .78rem; padding: 2px 3px; }
+  }
+  /* Visite de retour : l’accueil remplace la présentation, sans ajouter de hauteur. */
+  .entete:has(.reprise:not([hidden])) .intro, .entete:has(.reprise:not([hidden])) .signature { display: none; }
+  .reprise { flex: 1 1 14rem; margin: 0; }
+  #ecran-accordage:has(.accordage-etat:not([hidden])) .accordage-intro { display: none; }
+  /* L’accordage se joue à vide : les cases 2 et 3 ne servent pas. */
+  #accordage-schema .schema-grille > :nth-child(n+15):nth-child(-n+28) { display: none; }
+  /* Fenêtre basse : la barre d’étapes dit déjà où l’on est. */
+  @media (max-height: 760px) {
+    h2, .astuce, .volume-ligne { display: none; }
+    .entete { padding-top: 6px; padding-bottom: 6px; }
+    .nav-etapes { margin: 6px 0; }
+  }
+  @media (max-height: 640px) {
+    .entete { display: none; }
+    .instruction { display: none; }
+  }
+  @media (max-width: 720px) and (max-height: 760px) {
+    .entete { display: none; }
+    .cadre { flex: 0 0 0 !important; min-height: 0; margin: 0; border: 0; }
+    .instruction { display: none; }
+    .carte-exercice .carte-sous-titre, details.aide { display: none; }
+  }
+  @media (max-width: 720px) and (max-height: 900px) {
+    h2, .astuce, .volume-ligne { display: none; }
+  }
+  /* Filet de sécurité : si la fenêtre est vraiment trop petite, rien ne devient inaccessible. */
+  .ecran.actif { overflow-y: auto; }
   @media print {
     body { background: #fff; font-size: 16px; }
     .commandes, .discret, .micro-note, details.aide, .carte-badge { display: none !important; }
@@ -391,26 +599,38 @@
 <body>
 <div class="page">
   <header class="entete">
-    <p class="bonjour" id="bonjour">Bonjour Papa 👋</p>
+    <p class="bonjour" id="bonjour">Bonjour 👋</p>
     <h1>La guitare, en douceur</h1>
-    <p class="intro">Quatre petits airs pour débuter tranquillement, avec un clin d’œil à Eddy Mitchell. Aucune lecture de musique nécessaire : écoutez la note, jouez la corde montrée par le point doré, et la page avance toute seule quand c’est juste. À votre rythme, sans pression.</p>
+    <p class="intro">Quatre petits airs, note à note, sans lire la musique : jouez la corde montrée par le point doré, la page avance toute seule quand c’est juste.</p>
     <p class="reprise" id="reprise" hidden></p>
-    <p class="signature">Fait par Victor, pour Papa — à garder, et à reprendre quand vous voulez.</p>
   </header>
 
+  <nav class="nav-etapes" aria-label="Étapes">
+    <button type="button" class="nav-etape actif" data-ecran="accordage" aria-pressed="true"><span class="numero">1</span> Accorder</button>
+    <button type="button" class="nav-etape" data-ecran="morceaux" aria-pressed="false"><span class="numero">2</span> Morceau</button>
+    <button type="button" class="nav-etape" data-ecran="jouer" aria-pressed="false"><span class="numero">3</span> Jouer</button>
+  </nav>
+
   <main>
-    <section class="bloc" aria-labelledby="titre-accordage">
+    <section class="bloc ecran actif" id="ecran-accordage" aria-labelledby="titre-accordage">
       <h2 id="titre-accordage"><span class="numero">1</span>Accordez votre guitare</h2>
       <p class="accordage-intro">Une corde désaccordée sonne faux même quand vous jouez juste. On vérifie les six cordes, une par une, tranquillement. Si votre guitare vient d’être accordée, passez directement aux morceaux.</p>
       <p class="accordage-etat" id="accordage-etat" hidden></p>
       <ul class="cordes-etat" id="cordes-etat" aria-label="État des six cordes"></ul>
+      <div class="commandes">
+        <button id="accordage-demarrer" class="bouton principal" type="button">🎤 Commencer l’accordage</button>
+        <button id="accordage-ecouter" class="bouton" type="button">🔊 Écouter cette corde</button>
+        <button id="accordage-suivante" class="bouton" type="button">Corde suivante →</button>
+        <button id="aller-morceaux" class="bouton" type="button">Voir les morceaux →</button>
+      </div>
+      <div class="discret"><button id="accordage-arreter" class="lien-bouton" type="button" hidden>Arrêter l’accordage</button></div>
       <div class="accordage-panneau">
         <div class="carte-note attendue">
           <div class="etiquette">Corde à accorder</div>
           <div class="grand" id="accordage-cible">Mi</div>
           <div class="position" id="accordage-position">Corde mi grave — la plus grosse</div>
           <div id="accordage-schema" class="schema" role="img" aria-label="Schéma du manche de la guitare"></div>
-          <p class="instruction">Jouez cette corde à vide, sans appuyer. Si elle n’est pas juste, tournez très doucement sa clé, sur la tête de la guitare, puis rejouez la corde.</p>
+          <p class="instruction">Jouez cette corde à vide. Si elle n’est pas juste, tournez très doucement sa clé, sur la tête, puis rejouez-la.</p>
         </div>
         <div class="carte-note">
           <div class="etiquette">Ce que le micro entend</div>
@@ -421,20 +641,25 @@
         </div>
       </div>
       <div id="accordage-message" role="status" aria-live="polite">Quand vous êtes prêt, commencez l’accordage. Chrome demandera l’autorisation du micro : cliquez sur « Autoriser ».</div>
-      <div class="commandes">
-        <button id="accordage-demarrer" class="bouton principal" type="button">🎤 Commencer l’accordage</button>
-        <button id="accordage-ecouter" class="bouton" type="button">🔊 Écouter cette corde</button>
-        <button id="accordage-suivante" class="bouton" type="button">Corde suivante →</button>
-      </div>
-      <div class="discret"><button id="accordage-arreter" class="lien-bouton" type="button" hidden>Arrêter l’accordage</button></div>
     </section>
 
-    <section class="bloc" aria-labelledby="titre-morceaux">
+    <section class="bloc ecran" id="ecran-morceaux" aria-labelledby="titre-morceaux">
       <h2 id="titre-morceaux"><span class="numero">2</span>Choisissez votre morceau</h2>
       <div id="exercices" class="cartes"></div>
+    <details class="aide">
+      <summary>💡 Si vous voulez comprendre la tablature</summary>
+      <p>Les six lignes sont les six cordes de la guitare : la plus aiguë (mi) en haut, la plus grave (mi) en bas. Le petit rectangle doré suit la note à jouer.</p>
+      <p>Un <strong>0</strong> veut dire : jouez la corde sans appuyer. Un <strong>2</strong> veut dire : appuyez sur la 2ᵉ case, puis jouez la corde. Une seule corde à la fois, bien détendue.</p>
+      <p>Accord standard : mi grave, la, ré, sol, si, mi aigu. Avant de commencer, le premier morceau, « Les cordes à vide », permet de vérifier chaque corde.</p>
+    </details>
+  <footer class="pied">
+    Cette page fonctionne sans internet,
+    et votre progression reste sur cet appareil, d’une visite à l’autre.<br>
+    <span class="credits">Première édition, 31 décembre 2026 · Tablatures : alphaTab (MPL-2.0) · Police musicale : Bravura (SIL OFL 1.1)</span>
+  </footer>
     </section>
 
-    <section class="bloc" aria-labelledby="titre-jouer">
+    <section class="bloc ecran" id="ecran-jouer" aria-labelledby="titre-jouer">
       <h2 id="titre-jouer"><span class="numero">3</span>Jouez la note montrée</h2>
       <p id="astuce" class="astuce"></p>
 
@@ -467,10 +692,10 @@
         <button id="micro" class="bouton principal" type="button">🎤 2. Activer le micro</button>
         <button id="recommencer" class="bouton" type="button">↺ Recommencer le morceau</button>
       </div>
-      <div class="discret"><button id="passer" class="lien-bouton" type="button">Je n’y arrive pas, passer cette note →</button></div>
+      <div class="discret"><button id="passer" class="lien-bouton" type="button">Je n’y arrive pas, passer cette note →</button> · <button id="changer-morceau" class="lien-bouton" type="button">Choisir un autre morceau</button></div>
       <p class="micro-note">Quand vous activerez le micro, Chrome demandera l’autorisation : cliquez sur « Autoriser ». Le micro sert seulement à reconnaître la note, rien n’est enregistré.</p>
 
-      <p class="legende-partition">La tablature ci-dessous sert seulement à suivre où vous en êtes : le rectangle doré est la note à jouer, le chiffre est la case, et <strong>0</strong> veut dire sans appuyer.</p>
+      <p class="legende-partition">La tablature sert à suivre : rectangle doré = note à jouer, chiffre = case, <strong>0</strong> = sans appuyer.</p>
       <div class="cadre">
         <div id="curseur" hidden></div>
         <div id="partition"></div>
@@ -488,19 +713,8 @@
       </section>
     </section>
 
-    <details class="aide">
-      <summary>💡 Si vous voulez comprendre la tablature</summary>
-      <p>Les six lignes sont les six cordes de la guitare : la plus aiguë (mi) en haut, la plus grave (mi) en bas. Le petit rectangle doré suit la note à jouer.</p>
-      <p>Un <strong>0</strong> veut dire : jouez la corde sans appuyer. Un <strong>2</strong> veut dire : appuyez sur la 2ᵉ case, puis jouez la corde. Une seule corde à la fois, bien détendue.</p>
-      <p>Accord standard : mi grave, la, ré, sol, si, mi aigu. Avant de commencer, le premier morceau, « Les cordes à vide », permet de vérifier chaque corde.</p>
-    </details>
   </main>
 
-  <footer class="pied">
-    Conçu par Victor pour Papa, avec amour. Cette page fonctionne sans internet,
-    et votre progression reste sur cet appareil, d’une visite à l’autre.<br>
-    <span class="credits">Première édition, 31 décembre 2026 · Tablatures : alphaTab (MPL-2.0) · Police musicale : Bravura (SIL OFL 1.1)</span>
-  </footer>
 </div>
 <script>
 /* Police Bravura
@@ -785,9 +999,9 @@ const EXERCICES = [
   },
   {
     id: "rock",
-    nom: "Le p’tit rock de Papa",
-    sousTitre: "Clin d’œil à Eddy Mitchell : un petit rock original",
-    badge: "Clin d’œil",
+    nom: "Le p’tit rock",
+    sousTitre: "Un petit rock original, dans l’esprit des années 60",
+    badge: "Rock",
     astuce: "Un air de rock simple et original, dans l’esprit des années 60 : seulement les cordes La et Ré, cases 0 et 2. Les doigts restent bien en place.",
     tex: ROCK + "0.5.4 0.5.4 2.5.4 0.5.4 | 0.4.4 0.4.4 2.4.4 0.4.4 | 0.5.4 0.5.4 2.5.4 0.5.4 | 2.4.4 0.4.4 0.5.2",
   },
@@ -802,13 +1016,13 @@ const freqDe = (midi) => 440 * Math.pow(2, (midi - 69) / 12);
 const $ = (id) => document.getElementById(id);
 
 let progression = {};
-try { progression = JSON.parse(localStorage.getItem("guitare-papa-progres") || "{}"); } catch (e) { progression = {}; }
+try { progression = JSON.parse(localStorage.getItem("guitare-douceur-progres") || "{}"); } catch (e) { progression = {}; }
 if (!progression || typeof progression !== "object") progression = {};
 function sauverProgression() {
-  try { localStorage.setItem("guitare-papa-progres", JSON.stringify(progression)); } catch (e) {}
+  try { localStorage.setItem("guitare-douceur-progres", JSON.stringify(progression)); } catch (e) {}
 }
 const estReussi = (id) => !!progression[id];
-// Où Papa s’est arrêté, morceau par morceau.
+// Où l’on s’est arrêté, morceau par morceau.
 if (!progression._positions || typeof progression._positions !== "object") progression._positions = {};
 const positionDe = (id) => {
   const p = progression._positions[id];
@@ -835,6 +1049,29 @@ const api = new alphaTab.AlphaTabApi($("partition"), {
 let notes = [], index = 0, exercice = 0, termine = false;
 let reussies = 0, notesPassees = 0;
 
+// ---------- Écrans : un seul visible, sans défilement de page ----------
+let ecranActuel = "accordage";
+function montrerEcran(nom) {
+  if (nom !== "accordage") quitterAccordage();
+  ecranActuel = nom;
+  document.querySelectorAll(".ecran").forEach((e) =>
+    e.classList.toggle("actif", e.id === "ecran-" + nom));
+  document.querySelectorAll(".nav-etape").forEach((b) => {
+    const actif = b.dataset.ecran === nom;
+    b.classList.toggle("actif", actif);
+    b.setAttribute("aria-pressed", actif ? "true" : "false");
+  });
+  window.scrollTo(0, 0);
+  if (nom === "jouer") {
+    // Recadrer le curseur dans le cadre de la tablature.
+    requestAnimationFrame(() => setTimeout(placerCurseur, 60));
+  }
+}
+document.querySelectorAll(".nav-etape").forEach((b) =>
+  b.addEventListener("click", () => montrerEcran(b.dataset.ecran)));
+$("aller-morceaux").onclick = () => montrerEcran("morceaux");
+$("changer-morceau").onclick = () => montrerEcran("morceaux");
+
 // ---------- Choix des morceaux ----------
 function construireCartes() {
   const hote = $("exercices");
@@ -849,7 +1086,7 @@ function construireCartes() {
       '<span class="carte-texte"><span class="carte-nom">' + e.nom + '</span>' +
       '<span class="carte-sous-titre">' + e.sousTitre + '</span></span>' +
       '<span class="carte-badge">' + e.badge + '</span>';
-    b.addEventListener("click", () => charger(i));
+    b.addEventListener("click", () => { charger(i); montrerEcran("jouer"); });
     hote.appendChild(b);
   });
 }
@@ -950,7 +1187,11 @@ function placerCurseur() {
   c.style.top = r.y + "px";
   c.style.width = (v.w + 10) + "px";
   c.style.height = r.h + "px";
-  if (flux) c.scrollIntoView({ block: "nearest" });
+  const cadre = c.parentElement;
+  if (cadre) {
+    cadre.scrollLeft = Math.max(0, v.x - cadre.clientWidth / 3);
+    cadre.scrollTop = Math.max(0, r.y - 8);
+  }
 }
 
 // Schéma du manche vu de face : plus grosse corde à gauche, plus fine à droite.
@@ -981,8 +1222,8 @@ function afficherAttendue() {
   $("position").textContent = "Corde " + CORDES[string - 1] + " — " + (fret === 0 ? "à vide" : "case " + fret);
   dessinerSchema(string, fret);
   $("instruction").textContent = fret === 0
-    ? "N’appuyez nulle part. Avec le pouce droit, faites sonner seulement cette corde, au milieu du corps de la guitare."
-    : "Main gauche : appuyez sur cette corde dans la case " + fret + ". Les cases sont les espaces entre les petites barres en métal, comptés depuis la tête. Placez le doigt près de la barre du bas de la case. Main droite : faites sonner la même corde avec le pouce.";
+    ? "N’appuyez nulle part. Avec le pouce droit, faites sonner seulement cette corde."
+    : "Main gauche : appuyez sur cette corde, case " + fret + " (comptée depuis la tête), doigt près de la barre du bas. Main droite : pouce sur la même corde.";
   $("aiguille").style.left = "50%";
   progression._dernier = EXERCICES[exercice].id;
   progression._positions[EXERCICES[exercice].id] = { index, reussies, passees: notesPassees };
@@ -1018,7 +1259,7 @@ function terminer() {
   sauverProgression();
   $("reprise").hidden = true; // l’accueil de la visite ne doit pas contredire la réussite
   const tous = nbReussis() === EXERCICES.length;
-  $("bravo-titre").textContent = tous ? "Les quatre airs sont à vous, Papa"
+  $("bravo-titre").textContent = tous ? "Les quatre airs sont à vous"
     : reussite ? "Bravo !" : "Vous êtes allé jusqu’au bout";
   $("bravo-texte").textContent = tous
     ? "Vous avez terminé les quatre morceaux, jusqu’au p’tit rock. Ils restent ici, à rejouer quand vous voulez."
@@ -1032,7 +1273,7 @@ function terminer() {
   $("bravo").hidden = false;
   majCartes();
   message(reussite ? "🎉 C’est terminé, bravo !" : "C’est terminé. Rejouez-le tranquillement quand vous voulez.", reussite ? "juste" : "");
-  setTimeout(() => { try { $("bravo").scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) {} }, 180);
+  montrerEcran("jouer");
 }
 
 function passerNote() {
@@ -1288,7 +1529,7 @@ async function demarrerAccordage() {
     return;
   }
   if (!accordageEnCours) return;
-  message("Accordage en cours, juste au-dessus. Pour jouer le morceau, choisissez-le ou appuyez sur « Arrêter l’accordage ».", "");
+  message("Accordage en cours, à l’étape 1. Pour jouer, passez à l’étape 2 ou 3, en haut de la page.", "");
   messageAccord("Jouez la corde mi grave, la plus grosse, à vide. Je vous dirai si elle est trop grave, trop aiguë, ou juste.");
 }
 
@@ -1308,7 +1549,7 @@ function arreterAccordage(annoncer) {
       : "1. Écoutez la note si vous voulez. 2. Activez le micro. 3. Jouez la corde montrée par le point doré.", "");
   if (annoncer !== false)
     messageAccord(flux
-      ? "Accordage arrêté. Le micro reste allumé pour les morceaux, ci-dessous."
+      ? "Accordage arrêté. Le micro reste allumé pour les morceaux, aux étapes 2 et 3."
       : "Accordage arrêté. Vous pouvez le reprendre quand vous voulez.");
 }
 
@@ -1318,12 +1559,12 @@ function terminerAccordage() {
     progression._accordage = new Date().toISOString().slice(0, 10);
     sauverProgression();
     $("accordage-etat").hidden = false;
-    $("accordage-etat").textContent = "✓ Guitare accordée. Vous pouvez jouer les morceaux ci-dessous.";
+    $("accordage-etat").textContent = "✓ Guitare accordée. Vous pouvez jouer les morceaux, à l’étape 2.";
   }
   if (contexte) muetJusqua = contexte.currentTime + 2.0;
   arreterAccordage(false);
   messageAccord(toutes
-    ? "🎉 Votre guitare est accordée, les six cordes sont justes. Choisissez un morceau ci-dessous, le micro est déjà allumé."
+    ? "🎉 Votre guitare est accordée, les six cordes sont justes. Choisissez un morceau à l’étape 2, le micro est déjà allumé."
     : "Accordage terminé pour cette fois : " + cordesAccordees.size + " corde" + (cordesAccordees.size > 1 ? "s" : "") +
       " juste" + (cordesAccordees.size > 1 ? "s" : "") + " sur 6. Vous pouvez recommencer l’accordage quand vous voulez, ou jouer les morceaux.",
     toutes ? "juste" : "");
@@ -1399,7 +1640,7 @@ $("ecouter").onclick = ecouter;
 $("recommencer").onclick = () => { quitterAccordage(); recommencer(); };
 $("passer").onclick = passerNote;
 $("encore").onclick = () => recommencer();
-$("suivant").onclick = () => charger((exercice + 1) % EXERCICES.length);
+$("suivant").onclick = () => { charger((exercice + 1) % EXERCICES.length); montrerEcran("jouer"); };
 construireCartes();
 majCartes();
 (function demarrerPage() {
@@ -1409,7 +1650,7 @@ majCartes();
   if (choix < 0 || (!positionDe(EXERCICES[choix].id) && estReussi(EXERCICES[choix].id)))
     choix = Math.max(0, EXERCICES.findIndex((e) => !estReussi(e.id)));
   if (faits > 0 || EXERCICES.some((e) => positionDe(e.id))) {
-    $("bonjour").textContent = "Content de vous revoir, Papa 👋";
+    $("bonjour").textContent = "Content de vous revoir 👋";
     const reprise = $("reprise");
     reprise.hidden = false;
     reprise.textContent = faits === EXERCICES.length
