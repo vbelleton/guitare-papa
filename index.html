@@ -23,7 +23,9 @@ p{margin:0}
 h1{margin:0;color:var(--rouge-fonce);font:700 1.75rem/1.15 Georgia,"Times New Roman",serif}
 .nav-etapes{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .nav-etape{min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2px 0;border:2px solid var(--bord);border-radius:12px;background:var(--carte);font-size:.9375rem;font-weight:800;line-height:1.15}
-.nav-etape .numero{font-size:.9375rem}
+.nav-etapes{grid-template-columns:repeat(4,auto)}
+.nav-etape{min-width:48px;font-size:min(.9375rem,4.7vw)}
+.nav-etape .numero{font-size:inherit}
 .nav-etape.actif{background:var(--rouge);border-color:var(--rouge);color:#fff8e8}
 main{flex:1;min-height:0;position:relative}
 .ecran{position:absolute;inset:0;display:flex;flex-direction:column;gap:8px;padding:6px 4px;overflow-y:auto;background:var(--carte);border:1px solid var(--bord);border-radius:16px;visibility:hidden;pointer-events:none}
@@ -140,6 +142,27 @@ details.aide p{margin-bottom:10px}
 @media (max-height:760px){#ecran-accordage .carte-note.attendue .grand{grid-column:1;grid-row:1/3}#ecran-accordage .carte-note.attendue .instruction{grid-column:1/-1}#ecran-accordage .carte-note.attendue{grid-template-columns:auto 1fr}}
 @media (max-height:760px){.accordage-etat{display:none}}
 @media (max-height:600px) and (max-width:759px){h1{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.carte-exercice{min-height:52px}}
+details.aide[open]{position:absolute;inset:0;z-index:30;overflow:auto;background:var(--carte);border-radius:16px;padding:8px 14px}
+details.aide[open] summary{position:sticky;top:-8px;background:var(--carte)}
+
+/* Paliers posés par ajuster() quand un écran déborderait */
+.ecran.s1 .instruction,.ecran.s1 .schema-tete,.ecran.s1 .son-aide,.ecran.s1 .pied{display:none}
+.ecran.s1 .schema .loin{display:none}
+#ecran-jouer.s1 #demo,#ecran-accordage.s1 #accordage-schema,#ecran-accordage.s1 .carte-note.attendue{display:none}
+.ecran.s1 .conseil p{font-size:.9375rem}
+.ecran.s1 .carte-exercice{min-height:52px;padding:2px 10px}
+.ecran.s1 .manche-touche{min-height:80px}
+.ecran.s2 .conseil p{display:none}
+#ecran-jouer.s2 #changer-morceau,#ecran-jouer.s2 .progres,#ecran-accordage.s2 #aller-morceaux{display:none}
+.ecran.s3 .schema{display:none}
+#ecran-jouer.s3 .carte-note.attendue{grid-template-columns:1fr 1fr}
+#ecran-jouer.s3 .carte-note.attendue .grand{grid-column:1;grid-row:1}
+#ecran-jouer.s3 .carte-note.attendue .position{grid-column:2;grid-row:1}
+#ecran-accordage.s3 .bouton{min-height:48px;padding:2px 4px;font-size:.9375rem}
+#ecran-accordage.s3 #accordage-message,#ecran-jouer.s3 #retour{font-size:1.0625rem}
+.ecran.s3 .bande .etat-micro{display:none}
+.ecran.s3 .bande .justesse{grid-row:1/3}
+
 /* Ordinateur et tablette en largeur */
 @media (min-width:760px){
   .entete{flex-direction:row;align-items:center;justify-content:space-between}
@@ -154,6 +177,52 @@ details.aide p{margin-bottom:10px}
   #ecran-jouer>*{grid-column:1/-1}
   #ecran-jouer>.panneau{grid-column:1;grid-row:2;display:flex;flex-direction:column;gap:8px;justify-content:center}
   #ecran-jouer>.cadre{grid-column:2;grid-row:2;min-height:0}
+}
+#ecran-jouer .discret{display:flex}
+#ecran-jouer .discret>*{flex:1}
+@media (max-width:350px){.ecran>.manche-touche{gap:2px;padding-left:0;padding-right:0}.carte-note.attendue{grid-template-columns:minmax(0,1.8fr) minmax(0,1fr)}.schema-grille{grid-template-columns:3rem repeat(6,1fr)}}
+/* Téléphone tourné en paysage : deux colonnes */
+@media (max-height:500px) and (min-width:600px){
+  .entete{flex-direction:row;align-items:center;justify-content:space-between}
+  h1{position:static;width:auto;height:auto;clip:auto}
+  .nav-etapes{flex:0 1 30rem}
+  .nav-etape{min-height:48px}
+  .ecran{padding:6px 10px}
+  .pied,.son-aide,.astuce{display:none}
+  .conseil p{line-height:1.25}
+  .ecran#ecran-decouvrir{display:grid;grid-template-columns:1fr 1.2fr;grid-template-rows:auto minmax(0,1fr) auto}
+  #ecran-decouvrir>.conseil{grid-column:1;grid-row:1/3;align-self:start}
+  #jeu-message{grid-column:2;grid-row:1}
+  #ecran-decouvrir>.manche-touche{grid-column:2;grid-row:2}
+  #ecran-decouvrir>.commandes{grid-column:1/-1;grid-row:3}
+  .ecran#ecran-accordage{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto minmax(0,1fr);align-content:start}
+  #ecran-accordage>.modes{grid-column:1;grid-row:1}
+  #ecran-accordage>.cordes-etat{grid-column:1;grid-row:2;grid-template-columns:repeat(3,1fr)}
+  #ecran-accordage>.accordage-etat{display:none}
+  #accordage-message{grid-column:2;grid-row:1}
+  #ecran-accordage>.commandes:not(.modes){grid-column:2;grid-row:2/4;align-self:start}
+  #ecran-accordage>.accordage-panneau{grid-column:1;grid-row:3;display:block}
+  #ecran-accordage .carte-note.attendue{display:none}
+  .carte-sous-titre{display:none}
+  .cartes{grid-template-columns:1fr 1fr}
+  .carte-exercice{min-height:52px;padding:2px 10px}
+  .ecran#ecran-morceaux{display:grid;grid-template-columns:1fr 1fr;align-content:start}
+  #ecran-morceaux>.cartes{grid-column:1/-1}
+  #ecran-morceaux>.commandes{grid-column:1;grid-row:2}
+  #ecran-morceaux>details.aide:not([open]){grid-column:2;grid-row:2;align-self:start}
+  .ecran#ecran-jouer{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto minmax(76px,1fr) auto auto}
+  #ecran-jouer>*{grid-column:1/-1}
+  #ecran-jouer>#retour{grid-column:2;grid-row:1}
+  #ecran-jouer>.panneau{grid-column:1;grid-row:1/3;display:flex;flex-direction:column;justify-content:flex-start;gap:6px;min-height:0}
+  #ecran-jouer>.cadre{grid-column:2;grid-row:2;min-height:0}
+  #ecran-jouer>.progres{grid-row:3}
+  #ecran-jouer>.commandes{grid-column:1;grid-row:4}
+  #ecran-jouer>.discret{grid-column:2;grid-row:4}
+  #ecran-jouer .schema-tete{display:none}
+  .schema-case{height:18px}
+  .bravo{justify-content:safe center;gap:4px;padding:8px}
+  .bravo-emoji{display:none}
+  .bravo-boutons{grid-template-columns:1fr 1fr}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -632,10 +701,14 @@ let reussies = 0, notesPassees = 0;
 
 // ---------- Écrans : un seul visible, sans défilement de page ----------
 let ecranActuel = "accordage";
-function montrerEcran(nom) {
+function montrerEcran(nom, retourArriere) {
   if (nom !== "accordage") quitterAccordage();
   if (ecranActuel === "decouvrir" && nom !== "decouvrir") { progression._decouvert = true; sauverProgression(); }
+  // Le bouton « retour » du téléphone revient à l’étape précédente au lieu de quitter la page.
+  if (!history.state) history.replaceState({ ecran: nom }, "");
+  else if (!retourArriere && nom !== ecranActuel) history.pushState({ ecran: nom }, "");
   ecranActuel = nom;
+  document.querySelector("details.aide").open = false;
   $("titre-ecran").textContent = { decouvrir: "Découvrir", accordage: "Accorder", morceaux: "Choisir un morceau", jouer: "Jouer" }[nom];
   document.querySelectorAll(".ecran").forEach((e) =>
     e.classList.toggle("actif", e.id === "ecran-" + nom));
@@ -653,7 +726,29 @@ function montrerEcran(nom) {
     // Recadrer le curseur dans le cadre de la tablature.
     requestAnimationFrame(() => setTimeout(placerCurseur, 60));
   }
+  ajuster();
 }
+
+// Petit écran, texte agrandi : on allège l’écran par paliers (le moins utile d’abord) plutôt que de le faire défiler.
+let ajustement = 0;
+function ajuster() {
+  cancelAnimationFrame(ajustement);
+  ajustement = requestAnimationFrame(() => {
+    const e = document.querySelector(".ecran.actif");
+    if (!e) return;
+    const avant = e.className;
+    e.classList.remove("s1", "s2", "s3");
+    for (const palier of ["s1", "s2", "s3"]) {
+      if (e.scrollHeight <= e.clientHeight + 1) break;
+      e.classList.add(palier);
+    }
+    if (e.id === "ecran-jouer" && (e.className !== avant || notes.length)) placerCurseur();
+  });
+}
+window.addEventListener("resize", ajuster);
+window.addEventListener("popstate", (e) => { if (e.state && e.state.ecran) montrerEcran(e.state.ecran, true); });
+new MutationObserver(ajuster).observe(document.querySelector("main"),
+  { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["hidden", "open"] });
 document.querySelectorAll(".nav-etape").forEach((b) =>
   b.addEventListener("click", () => montrerEcran(b.dataset.ecran)));
 $("aller-morceaux").onclick = () => montrerEcran("morceaux");
@@ -780,13 +875,13 @@ function placerCurseur(k) {
   const r = b.barBounds.visualBounds, v = b.visualBounds;
   c.hidden = false;
   c.style.left = (v.x - 5) + "px";
-  c.style.top = r.y + "px";
+  c.style.top = (r.y - 3) + "px";
   c.style.width = (v.w + 10) + "px";
-  c.style.height = r.h + "px";
+  c.style.height = (r.h + 8) + "px";
   const cadre = c.parentElement;
   if (cadre) {
     cadre.scrollLeft = Math.max(0, v.x - cadre.clientWidth / 3);
-    cadre.scrollTop = Math.max(0, r.y - 8);
+    cadre.scrollTop = Math.max(0, r.y - 4);
   }
 }
 
@@ -797,10 +892,11 @@ function dessinerSchema(string, fret, hote) {
   const lignes = ["à vide", "case 1", "case 2", "case 3"];
   let html = '<p class="schema-tete">▲ Tête du manche (là où on l’accorde)</p><div class="schema-grille">';
   lignes.forEach((ligne, f) => {
-    html += '<div class="schema-etiquette">' + ligne + '</div>';
+    const loin = f > Math.max(1, fret) ? " loin" : ""; // cases inutiles ici, retirées si la place manque
+    html += '<div class="schema-etiquette' + loin + '">' + ligne + '</div>';
     for (let corde = 1; corde <= 6; corde++) {
       const point = corde === string && f === fret ? '<span class="schema-point"></span>' : "";
-      html += '<div class="schema-case c' + corde + (f === 0 ? " sillet" : "") + '">' + point + '</div>';
+      html += '<div class="schema-case c' + corde + (f === 0 ? " sillet" : "") + loin + '">' + point + '</div>';
     }
   });
   html += '<div></div>' + noms.map((n) => '<div class="schema-nom">' + n + '</div>').join("");
@@ -952,6 +1048,13 @@ async function demarrer() {
   await demarrerMicro();
 }
 
+// On joue sans toucher le téléphone : sans cela, son écran s’éteindrait en plein morceau.
+let veille = null;
+function garderAllume() {
+  if (navigator.wakeLock) navigator.wakeLock.request("screen").then((v) => { veille = v; }).catch(() => {});
+}
+document.addEventListener("visibilitychange", () => { if (document.hidden && flux) arreter(); });
+
 async function demarrerMicro() {
   if (flux) return true;
   if (occupe) return false; // évite la double activation (double clic)
@@ -1003,6 +1106,7 @@ async function demarrerMicro() {
       if (mode === "accordage") analyserAccordage(res, volume);
       else analyser(res, volume);
     }, 40);
+    garderAllume();
     $("micro").textContent = "🎤 Couper le micro";
     $("etat-micro").textContent = "Micro allumé : jouez.";
     $("etat-micro").classList.add("ecoute");
@@ -1023,6 +1127,8 @@ function arreter() {
   if (flux) flux.getTracks().forEach((t) => t.stop());
   if (contexte) contexte.close();
   flux = contexte = null; muetJusqua = 0; mode = "morceau";
+  if (veille) veille.release().catch(() => {});
+  veille = null;
   $("volume").value = 0;
   $("micro").textContent = "🎤 Activer le micro";
   $("etat-micro").textContent = "Micro éteint pour l’instant.";
@@ -1123,10 +1229,10 @@ function majCordesEtat() {
   $("mode-libre").setAttribute("aria-pressed", String(accordAuto));
   $("cordes-etat").innerHTML = CORDES_ACCORD.map((c, i) => {
     const choisie = i === cordeAccord, juste = cordesAccordees.has(i);
-    const etat = juste ? "Juste ✓" : choisie ? "Choisie ✓" : "&nbsp;";
+    const etat = juste ? "Juste ✓" : choisie ? "Choisie ✓" : "";
     return '<li><button type="button" data-corde="' + i + '" aria-pressed="' + choisie + '" class="' +
       [juste ? "accordee" : "", choisie ? "actuelle" : ""].join(" ") + '">' +
-      (i === 0 ? "Mi grave" : i === 5 ? "Mi aigu" : c.nom) + "<small>" + etat + "</small></button></li>";
+      (i === 0 ? "Mi grave" : i === 5 ? "Mi aigu" : c.nom) + (etat ? "<small>" + etat + "</small>" : "") + "</button></li>";
   }).join("");
 }
 
@@ -1230,7 +1336,7 @@ function analyserAccordage(res, volume) {
   if (!res || volume < 0.004) {
     if (++trous > 25) mesures = []; // silence d’une seconde : on repart
     if (trous === 100) // quatre secondes sans note reconnue
-      messageAccord("Je n’entends pas encore de note. Approchez l’appareil de la guitare, puis pincez la corde bien franchement.", "faux");
+      messageAccord("Pas encore de son. Approchez le téléphone et pincez la corde franchement.");
     return;
   }
   let exact = 69 + 12 * Math.log2(res.freq / 440);
@@ -1265,7 +1371,7 @@ function analyserAccordage(res, volume) {
   if (Math.abs(ecart) > 300) {
     mesures = [];
     $("accordage-aiguille").style.left = ecart < 0 ? "0%" : "100%";
-    messageAccord("Je n’entends pas la corde " + c.corde + ". Vérifiez que c’est bien celle du point doré, " + c.desc + ", jouée à vide.", "faux");
+    messageAccord("Ce n’est pas la corde " + c.corde + ". Jouez " + c.desc + ", sans appuyer.", "faux");
     return;
   }
   mesures.push(ecart);
@@ -1282,10 +1388,8 @@ function analyserAccordage(res, volume) {
   if (cordesAccordees.delete(cordeAccord)) majCordesEtat(); // elle s’est désaccordée
   const beaucoup = Math.abs(milieu) > 50;
   messageAccord(milieu < 0
-    ? (beaucoup ? "Trop grave. " : "Un tout petit peu trop grave. ") +
-      "Tournez très doucement la clé de cette corde pour la tendre, puis rejouez-la : l’aiguille doit se rapprocher du milieu. Sinon, tournez dans l’autre sens."
-    : (beaucoup ? "Trop aiguë. " : "Un tout petit peu trop aiguë. ") +
-      "Tournez très doucement la clé de cette corde pour la détendre, puis rejouez-la : l’aiguille doit se rapprocher du milieu. Sinon, tournez dans l’autre sens.",
+    ? (beaucoup ? "Trop grave" : "Un peu trop grave") + " : tendez doucement sa clé, puis rejouez."
+    : (beaucoup ? "Trop aiguë" : "Un peu trop aiguë") + " : détendez doucement sa clé, puis rejouez.",
     "faux");
 }
 
@@ -1366,6 +1470,14 @@ majCartes();
       ? "Content de vous revoir. On reprend où vous étiez : touchez « Jouer »."
       : "Content de vous revoir. Accordez, puis choisissez un morceau.";
   charger(choix);
+})();
+
+// L’explication de la tablature s’ouvre par-dessus la liste, avec un bouton pour la fermer.
+(() => {
+  const aide = document.querySelector("details.aide"), titre = aide.querySelector("summary");
+  const ferme = titre.textContent;
+  aide.addEventListener("toggle", () => { titre.textContent = aide.open ? "✕ Fermer l’explication" : ferme; });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") aide.open = false; });
 })();
 
 </script>
