@@ -2,656 +2,177 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#6f1d2c">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fbf3e2">
 <title>La guitare, en douceur</title>
 <meta name="description" content="Quatre petits airs de guitare à jouer note à note, sans lire la musique.">
 <meta name="apple-mobile-web-app-title" content="Guitare en douceur">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%237c2231'/%3E%3Cg stroke='%23f9e9bd' stroke-width='3'%3E%3Cpath d='M18 8v48M28 8v48M38 8v48M48 8v48'/%3E%3C/g%3E%3Ccircle cx='28' cy='38' r='9' fill='%23d8a43f' stroke='%23541420' stroke-width='3'/%3E%3C/svg%3E">
 <style>
-  :root {
-    --creme: #fbf3e2;
-    --carte: #fffaf0;
-    --encre: #2d1d17;
-    --doux: #6d5b50;
-    --rouge: #7c2231;
-    --rouge-fonce: #541420;
-    --or: #d8a43f;
-    --or-clair: #f9e9bd;
-    --vert: #1d6b4b;
-    --vert-fond: #e2f3e7;
-    --brique: #a6402d;
-    --brique-fond: #fbe6df;
-    --bord: #e7d9c3;
-    --ombre: 0 10px 28px rgba(70, 38, 20, .12);
-  }
-  * { box-sizing: border-box; }
-  [hidden] { display: none !important; }
-  html { scroll-behavior: smooth; }
-  body {
-    margin: 0;
-    color: var(--encre);
-    background:
-      radial-gradient(circle at 12% 8%, rgba(216, 164, 63, .16), transparent 30rem),
-      radial-gradient(circle at 90% 45%, rgba(124, 34, 49, .08), transparent 26rem),
-      var(--creme);
-    font: 21px/1.55 "Segoe UI", system-ui, -apple-system, sans-serif;
-  }
-  .page { max-width: 980px; margin: 0 auto; padding: 0 18px 34px; }
+:root{--creme:#fbf3e2;--carte:#fffaf0;--encre:#2d1d17;--doux:#5c4a3f;--rouge:#7c2231;--rouge-fonce:#541420;--or:#d8a43f;--or-texte:#7a5200;--or-clair:#f9e9bd;--vert:#17593e;--vert-fond:#e2f3e7;--brique:#93341f;--bord:#d9c7a8}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{background:var(--creme);color-scheme:light;height:100%}
+body{margin:0;height:100%;overflow:hidden;color:var(--encre);background:var(--creme);font:1.0625rem/1.35 system-ui,-apple-system,"Segoe UI",sans-serif}
+button,summary{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:4px solid #1769aa;outline-offset:2px}
+p{margin:0}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.page{height:100vh;height:100dvh;max-width:1080px;margin:0 auto;display:flex;flex-direction:column;gap:6px;padding:max(6px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left))}
+.entete{display:flex;flex-direction:column;gap:6px;flex:none}
+h1{margin:0;color:var(--rouge-fonce);font:700 1.75rem/1.15 Georgia,"Times New Roman",serif}
+.nav-etapes{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.nav-etape{min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2px 0;border:2px solid var(--bord);border-radius:12px;background:var(--carte);font-size:.9375rem;font-weight:800;line-height:1.15}
+.nav-etape .numero{font-size:.9375rem}
+.nav-etape.actif{background:var(--rouge);border-color:var(--rouge);color:#fff8e8}
+main{flex:1;min-height:0;position:relative}
+.ecran{position:absolute;inset:0;display:flex;flex-direction:column;gap:8px;padding:6px 4px;overflow-y:auto;background:var(--carte);border:1px solid var(--bord);border-radius:16px;visibility:hidden;pointer-events:none}
+.ecran.actif{visibility:visible;pointer-events:auto}
+.ecran>*{flex-shrink:0}
+h2{margin:0}
+.commandes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.bouton{min-height:52px;padding:6px 10px;border:2px solid #b8a07c;border-radius:12px;background:#fffdf8;font-weight:700;line-height:1.2}
+.bouton.principal{border-color:var(--rouge);background:var(--rouge);color:#fff8e8}
+.bouton.principal.actif{border-color:var(--vert);background:var(--vert)}
+.bouton:disabled{opacity:.6;cursor:wait}
+.discret{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.lien-bouton{min-height:48px;min-width:48px;padding:4px 8px;border:2px solid var(--bord);border-radius:12px;background:transparent;font-size:.9375rem;font-weight:700;line-height:1.2}
 
-  /* Le grand rideau rouge */
-  .entete {
-    position: relative;
-    margin: 18px 0 26px;
-    padding: 30px clamp(22px, 5vw, 52px) 32px;
-    color: #fff8e8;
-    background:
-      repeating-linear-gradient(90deg, rgba(255,255,255,.035) 0 2px, transparent 2px 46px),
-      linear-gradient(135deg, #53121f 0%, #7c2231 52%, #92303d 100%);
-    border: 3px solid var(--or);
-    border-radius: 26px;
-    box-shadow: var(--ombre);
-    overflow: hidden;
-  }
-  .entete::after {
-    content: "✦   ✦   ✦";
-    position: absolute;
-    right: 24px;
-    top: 16px;
-    color: var(--or);
-    letter-spacing: .28em;
-    font-size: .85rem;
-    opacity: .9;
-  }
-  .bonjour {
-    display: inline-block;
-    margin: 0 0 8px;
-    padding: 5px 14px;
-    border-radius: 999px;
-    background: var(--or-clair);
-    color: var(--rouge-fonce);
-    font-weight: 800;
-    font-size: .95rem;
-    letter-spacing: .02em;
-  }
-  h1 {
-    margin: 0 0 8px;
-    font: 700 clamp(2.15rem, 6vw, 3.35rem)/1.1 Georgia, "Times New Roman", serif;
-    letter-spacing: -.02em;
-  }
-  .intro { margin: 0; max-width: 38rem; color: #fdebd1; font-size: 1.08rem; }
-  .signature { margin: 16px 0 0; color: var(--or-clair); font: italic 600 1rem/1.4 Georgia, "Times New Roman", serif; }
-  .reprise { margin: 10px 0 0; padding: 10px 14px; border-radius: 12px; background: rgba(249,233,189,.16); color: #fff8e8; font-weight: 700; }
+/* Découvrir */
+.conseil{padding:8px 12px;border-radius:12px;background:#fff4d9;border:1px solid var(--bord)}
+.conseil p{margin:2px 0 6px}
+#jeu-message{text-align:center;font-weight:800;font-size:1.25rem;line-height:1.25}
+.manche-touche{flex:1 1 0!important;min-height:90px;display:flex;gap:8px;padding:8px 2px;border-radius:14px;background:#5a3a28}
+.corde-touche{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;padding:4px 0;border:0;border-radius:10px;background:transparent;color:#fff8e8;font-weight:800}
+.corde-touche .fil{flex:1;width:2px;margin-bottom:6px;border-radius:4px;background:#f3dfb0}
+.corde-touche.c1 .fil{width:9px}.corde-touche.c2 .fil{width:7px}.corde-touche.c3 .fil{width:6px}.corde-touche.c4 .fil{width:4px}.corde-touche.c5 .fil{width:3px}
+.corde-touche.vibre .fil{animation:vibre .6s ease-out}
+.corde-touche.bonne{background:var(--vert)}.corde-touche.mauvaise{background:var(--brique)}
+@keyframes vibre{0%,40%{transform:translateX(-4px)}20%,60%{transform:translateX(4px)}80%{transform:translateX(-2px)}100%{transform:none}}
+.son-aide{text-align:center;font-size:.9375rem;color:var(--doux)}
 
-  .bloc {
-    background: var(--carte);
-    border: 1px solid var(--bord);
-    border-radius: 22px;
-    padding: clamp(18px, 3vw, 28px);
-    margin: 0 0 22px;
-    box-shadow: 0 4px 16px rgba(70, 38, 20, .06);
-  }
-  h2 {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin: 0 0 16px;
-    color: var(--rouge-fonce);
-    font: 700 clamp(1.35rem, 3.5vw, 1.7rem)/1.2 Georgia, "Times New Roman", serif;
-  }
-  .numero {
-    display: inline-grid;
-    place-items: center;
-    width: 2rem;
-    height: 2rem;
-    flex: 0 0 auto;
-    border-radius: 50%;
-    background: var(--rouge);
-    color: #fff8e8;
-    font: 700 1.05rem/1 "Segoe UI", system-ui, sans-serif;
-  }
+/* Accorder */
+.cordes-etat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0;padding:0;list-style:none}
+.cordes-etat button{width:100%;min-height:48px;padding:0;border:2px solid var(--bord);border-radius:12px;background:#fffdf8;font-weight:800;line-height:1.15}
+.cordes-etat button small{display:block;font-size:.9375rem;font-weight:700}
+.cordes-etat button.actuelle{border:4px solid var(--rouge);background:#fff4d9;color:var(--rouge-fonce)}
+.cordes-etat button.accordee{border-color:var(--vert);color:var(--vert);background:var(--vert-fond)}
+.cordes-etat button.actuelle.accordee{border:4px solid var(--rouge)}
+.modes button[aria-pressed="true"]{border:4px solid var(--rouge);background:#fff4d9;color:var(--rouge-fonce)}
+.modes .bouton{font-size:.9375rem}
+#accordage-message,#retour{text-align:center;font-weight:800;font-size:1.25rem;line-height:1.25}
+.accordage-etat{text-align:center;font-weight:800;color:var(--vert);font-size:.9375rem}
+.juste{color:var(--vert)!important}.faux{color:var(--brique)!important}
 
-  /* Accordage guidé */
-  .accordage-intro { margin: -4px 0 14px; color: var(--doux); }
-  .accordage-panneau { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; text-align: center; }
-  .accordage-etat { margin: 0 0 14px; font-weight: 800; color: var(--vert); }
-  #accordage-message { min-height: 1.55em; margin: 15px 6px 12px; text-align: center; color: var(--doux); font-size: 1.2rem; font-weight: 800; line-height: 1.35; }
-  #accordage-aiguille { position: absolute; left: 50%; top: -5px; width: 6px; height: 26px; margin-left: -3px; border-radius: 4px; background: var(--encre); box-shadow: 0 0 0 2px #fff; transition: left .08s linear; }
-  .cordes-etat { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0 0 14px; padding: 0; list-style: none; }
-  .cordes-etat li { padding: 6px 12px; border: 2px solid var(--bord); border-radius: 999px; background: #fffdf8; color: var(--doux); font-weight: 800; font-size: .9rem; }
-  .cordes-etat li.actuelle { border-color: var(--rouge); color: var(--rouge-fonce); background: #fff4d9; }
-  .cordes-etat li.accordee { border-color: var(--vert); color: var(--vert); background: var(--vert-fond); }
+#ecran-jouer .commandes,#ecran-jouer .discret{grid-template-columns:repeat(3,1fr)}
+#ecran-jouer .bouton,#ecran-jouer .lien-bouton{min-height:52px;padding:4px 2px;font-size:.9375rem}
+#ecran-jouer:has(#bravo:not([hidden]))>:not(#bravo,h2){visibility:hidden}
 
-  /* Choix des morceaux */
-  .cartes { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-  .carte-exercice {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    width: 100%;
-    min-height: 78px;
-    padding: 13px 14px;
-    text-align: left;
-    color: var(--encre);
-    background: #fffdf8;
-    border: 2px solid var(--bord);
-    border-radius: 16px;
-    font: inherit;
-    cursor: pointer;
-    transition: transform .12s ease, border-color .12s ease, background .12s ease, box-shadow .12s ease;
-  }
-  .carte-exercice:hover { border-color: var(--or); transform: translateY(-1px); box-shadow: 0 5px 14px rgba(70,38,20,.1); }
-  .carte-exercice:focus-visible, button:focus-visible, summary:focus-visible {
-    outline: 4px solid #1769aa;
-    outline-offset: 3px;
-  }
-  .carte-exercice.active {
-    background: #fff4d9;
-    border-color: var(--rouge);
-    box-shadow: inset 0 0 0 1px var(--rouge);
-  }
-  .carte-numero {
-    display: inline-grid;
-    place-items: center;
-    width: 2.35rem;
-    height: 2.35rem;
-    flex: 0 0 auto;
-    border-radius: 12px;
-    background: var(--or-clair);
-    color: var(--rouge-fonce);
-    font: 800 1.15rem/1 Georgia, serif;
-  }
-  .carte-exercice.active .carte-numero { background: var(--rouge); color: #fff8e8; }
-  .carte-texte { display: flex; flex-direction: column; flex: 1 1 auto; min-width: 0; }
-  .carte-nom { font-weight: 800; font-size: 1.08rem; line-height: 1.25; }
-  .carte-sous-titre { margin-top: 2px; color: var(--doux); font-size: .86rem; line-height: 1.3; }
-  .carte-badge {
-    flex: 0 0 auto;
-    align-self: flex-start;
-    padding: 3px 9px;
-    border-radius: 999px;
-    background: #f3eadb;
-    color: var(--doux);
-    font-size: .8rem;
-    font-weight: 700;
-    white-space: nowrap;
-  }
-  .carte-badge.reussi { background: var(--vert-fond); color: var(--vert); }
+/* Note à jouer : schéma à gauche, consigne à droite */
+.carte-note{padding:4px 8px;border:1px solid var(--bord);border-radius:14px;background:#fffdf8;text-align:center}
+.carte-note.attendue{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);column-gap:8px;align-content:center;align-items:center;background:#fff4d9}
+.carte-note.attendue .etiquette{display:none}
+.carte-note.attendue .schema{grid-column:1;grid-row:1/4}
+.carte-note.attendue .grand{grid-column:2;grid-row:1;font:800 1.375rem/1.15 Georgia,serif;color:var(--rouge-fonce)}
+.carte-note.attendue .position{grid-column:2;grid-row:2;font-weight:800;font-size:1.0625rem;line-height:1.2}
+.carte-note.attendue .instruction{grid-column:2;grid-row:3;font-size:.9375rem;line-height:1.25;color:var(--doux);margin-top:4px}
+.schema-tete{font-size:.9375rem;font-weight:800;line-height:1.15;margin:0 0 2px;color:var(--doux)}
+.schema-grille{display:grid;grid-template-columns:3.2rem repeat(6,1fr)}
+.schema-etiquette{display:flex;align-items:center;justify-content:flex-end;padding-right:4px;font-size:.9375rem;line-height:1;white-space:nowrap;color:var(--doux)}
+.schema-case{position:relative;height:18px;border-bottom:2px solid #b8a07c}
+.schema-case::before{content:"";position:absolute;left:50%;top:0;bottom:0;background:#7d6650;transform:translateX(-50%)}
+.schema-case.c1::before{width:6px}.schema-case.c2::before{width:5px}.schema-case.c3::before{width:4px}.schema-case.c4::before{width:3px}.schema-case.c5::before{width:2px}.schema-case.c6::before{width:1px}
+.schema-case.sillet{border-bottom:5px solid var(--encre)}
+.schema-point{position:absolute;left:50%;top:50%;width:18px;height:18px;transform:translate(-50%,-50%);border-radius:50%;background:var(--or);border:3px solid var(--rouge-fonce);z-index:1}
+.schema-nom{font-size:.9375rem;font-weight:600;letter-spacing:-.03em;line-height:1.2;color:var(--doux)}
+.schema-legende{display:none}
+#accordage-schema .schema-grille>:nth-child(n+15):nth-child(-n+28){display:none}
 
-  .astuce {
-    margin: -4px 0 16px;
-    padding: 11px 16px;
-    border-left: 5px solid var(--or);
-    border-radius: 0 12px 12px 0;
-    background: #fff7df;
-    color: #5f4b24;
-    font-size: .97rem;
-  }
+/* Ce que le micro entend */
+.bande{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:0 10px;padding:2px 10px}
+.bande .etiquette{display:none}
+.bande .grand{grid-row:1/3;font:800 1.5rem/1.1 Georgia,serif;min-width:3ch}
+.bande .etat-micro{font-size:.9375rem;font-weight:700;line-height:1.2;color:var(--doux)}
+.bande .etat-micro.ecoute{color:var(--vert)}
+.bande .justesse{position:relative;height:12px;border-radius:9px;background:linear-gradient(90deg,#efc1b5 0 30%,#a9dcb8 30% 70%,#efc1b5 70%)}
+#aiguille,#accordage-aiguille{position:absolute;left:50%;top:-3px;width:6px;height:18px;margin-left:-3px;border-radius:4px;background:var(--encre)}
+.bande .reperes,.bande .volume-ligne{display:none}
+.bande:not(:has(.ecoute)){display:none}
 
-  /* Tablature */
-  .cadre {
-    position: relative;
-    margin: 0 0 16px;
-    padding: 0;
-    background: #fff;
-    border: 1px solid var(--bord);
-    border-radius: 16px;
-    overflow-x: auto;
-    box-shadow: inset 0 1px 3px rgba(70,38,20,.05);
-  }
-  #curseur {
-    position: absolute;
-    background: rgba(246, 179, 51, .38);
-    border: 2px solid rgba(190, 112, 0, .55);
-    border-radius: 8px;
-    pointer-events: none;
-    z-index: 10;
-  }
+.astuce,.legende-partition,.micro-note,.volume-ligne,.accordage-intro{display:none}
+.progres{display:flex;flex-wrap:wrap;justify-content:space-between;column-gap:10px;font-size:.9375rem;font-weight:800}
+.barre-progres{order:3;flex:1 0 100%;height:6px;overflow:hidden;border-radius:9px;background:#e8d9bd}
+#barre-remplie{width:0;height:100%;background:var(--or)}
+.ecran>.cadre{position:relative;flex:1 1 0;min-height:76px;overflow:auto;background:#fff;border:1px solid var(--bord);border-radius:12px;scrollbar-width:none}
+#curseur{position:absolute;z-index:10;pointer-events:none;border:2px solid #9a5b00;border-radius:8px;background:rgba(246,179,51,.35)}
+.bravo{position:absolute;inset:8px;z-index:20;display:flex;flex-direction:column;justify-content:center;gap:6px;overflow:auto;padding:14px;text-align:center;background:#fff4d9;border:3px solid var(--or);border-radius:16px}
+.bravo h3{margin:0;color:var(--rouge-fonce);font:700 1.75rem/1.15 Georgia,serif}
+.bravo-emoji{font-size:2.4rem}
+.bravo-etoiles{font-size:2.2rem;color:var(--or-texte)}
+.bravo-boutons{display:grid;gap:8px}
+.bravo.fete .bravo-emoji{animation:fete .8s ease 3}
+@keyframes fete{50%{transform:scale(1.4) rotate(12deg)}}
+.carte-note.reussie{animation:reussie .7s ease}
+@keyframes reussie{0%{background:var(--vert-fond);border-color:var(--vert)}}
 
-  /* Les deux grands panneaux */
-  .panneau { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; text-align: center; }
-  .carte-note {
-    min-height: 190px;
-    padding: 16px 12px 14px;
-    background: #fffdf8;
-    border: 1px solid var(--bord);
-    border-radius: 18px;
-  }
-  .carte-note.attendue { background: #fff4d9; border-color: #ebcf8c; }
-  .etiquette {
-    color: var(--doux);
-    font-size: .8rem;
-    font-weight: 800;
-    letter-spacing: .09em;
-    text-transform: uppercase;
-  }
-  .grand {
-    margin: 2px 0 2px;
-    color: var(--rouge-fonce);
-    font: 700 clamp(3rem, 9vw, 4.5rem)/1.1 Georgia, "Times New Roman", serif;
-  }
-  .grand .corde { display: block; margin-top: 4px; color: var(--doux); font: 600 1rem/1.3 "Segoe UI", system-ui, sans-serif; letter-spacing: .04em; }
-  #entendue { color: var(--encre); }
-  .position { min-height: 1.6em; color: var(--encre); font-size: 1.05rem; font-weight: 700; }
-  .instruction { margin: 6px 4px 0; color: var(--doux); font-size: .95rem; line-height: 1.4; }
-  .etat-micro { margin: 4px 4px 0; color: var(--doux); font-size: .95rem; font-weight: 700; }
-  .etat-micro.ecoute { color: var(--vert); }
-  .etat-micro.ecoute::before {
-    content: ""; display: inline-block; width: .62em; height: .62em; margin-right: .45em;
-    border-radius: 50%; background: var(--vert); vertical-align: baseline;
-    animation: pulse 1.6s ease-in-out infinite;
-  }
-  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .25; } }
-  .carte-note.reussie { animation: reussie .7s ease; }
-  @keyframes reussie { 0% { background: var(--vert-fond); border-color: var(--vert); } 100% { } }
-  .bouton:disabled { opacity: .55; cursor: wait; transform: none; }
-  .legende-partition { margin: 18px 2px 8px; color: var(--doux); font-size: .95rem; }
+/* Morceaux */
+.cartes{display:grid;gap:8px}
+.carte-exercice{display:flex;align-items:center;gap:10px;width:100%;min-height:62px;padding:6px 10px;text-align:left;border:2px solid var(--bord);border-radius:14px;background:#fffdf8}
+.carte-exercice.active{border:4px solid var(--rouge);background:#fff4d9}
+.carte-numero{display:none}
+.carte-texte{flex:1;min-width:0;display:flex;flex-direction:column}
+.carte-nom{font-weight:800;line-height:1.2}
+.carte-sous-titre{display:none;font-size:.9375rem;color:var(--doux)}
+.carte-exercice.active .carte-nom::after{content:"Choisi ✓";display:block;font-size:.9375rem;color:var(--rouge-fonce)}
+.carte-badge{flex:none;max-width:8.5rem;padding:2px 8px;border-radius:12px;background:#f3eadb;color:var(--doux);font-size:.9375rem;font-weight:700;text-align:center;line-height:1.2}
+.carte-badge.reussi{background:var(--vert-fond);color:var(--vert)}
+details.aide{border:1px solid var(--bord);border-radius:12px;padding:0 12px}
+details.aide summary{min-height:48px;display:flex;align-items:center;font-weight:800;color:var(--rouge-fonce)}
+details.aide p{margin-bottom:10px}
+.pied{font-size:.9375rem;color:var(--doux);text-align:center}
+#aller-jouer{grid-column:1/-1}
 
-  /* Schéma du manche : le point doré montre la corde et la case */
-  .schema { margin: 12px auto 4px; max-width: 340px; }
-  .schema-grille { display: grid; grid-template-columns: 3.2rem repeat(6, 1fr); align-items: stretch; }
-  .schema-case { position: relative; height: 34px; border-bottom: 2px solid #c9b79e; }
-  .schema-case::before {
-    content: ""; position: absolute; left: 50%; top: 0; bottom: 0;
-    width: 3px; margin-left: -1.5px; background: #8a7460; border-radius: 2px;
-  }
-  .schema-case.c1::before { width: 6px; margin-left: -3px; }
-  .schema-case.c2::before { width: 5px; margin-left: -2.5px; }
-  .schema-case.c3::before { width: 4px; margin-left: -2px; }
-  .schema-case.c4::before { width: 3px; }
-  .schema-case.c5::before { width: 2px; margin-left: -1px; }
-  .schema-case.c6::before { width: 1px; margin-left: -.5px; }
-  .schema-case.sillet { border-bottom: 7px solid var(--encre); }
-  .schema-tete { margin: 0 0 4px 3.2rem; color: var(--doux); font-size: .78rem; font-weight: 800; }
-  .schema-point {
-    position: absolute; left: 50%; top: 50%; width: 24px; height: 24px;
-    transform: translate(-50%, -50%); border-radius: 50%;
-    background: var(--or); border: 3px solid var(--rouge-fonce); z-index: 1;
-  }
-  .schema-etiquette { display: flex; align-items: center; justify-content: flex-end; padding-right: 8px; color: var(--doux); font-size: .8rem; font-weight: 700; text-align: right; }
-  .schema-nom { padding-top: 5px; color: var(--doux); font-size: .78rem; font-weight: 800; }
-  .schema-legende { margin: 8px 2px 0; color: var(--doux); font-size: .82rem; line-height: 1.4; }
-
-  .justesse {
-    position: relative;
-    height: 16px;
-    margin: 18px 4px 6px;
-    border-radius: 999px;
-    background: linear-gradient(90deg, #efc1b5 0 30%, #a9dcb8 30% 70%, #efc1b5 70% 100%);
-  }
-  #aiguille {
-    position: absolute;
-    left: 50%;
-    top: -5px;
-    width: 6px;
-    height: 26px;
-    margin-left: -3px;
-    border-radius: 4px;
-    background: var(--encre);
-    box-shadow: 0 0 0 2px #fff;
-    transition: left .08s linear;
-  }
-  .reperes { display: flex; justify-content: space-between; color: var(--doux); font-size: .8rem; }
-  .volume-ligne { margin-top: 10px; color: var(--doux); font-size: .78rem; }
-  meter { width: 116px; height: 12px; vertical-align: middle; }
-
-  /* Message et progression */
-  #retour {
-    min-height: 1.55em;
-    margin: 15px 6px 12px;
-    text-align: center;
-    color: var(--doux);
-    font-size: 1.28rem;
-    font-weight: 800;
-    line-height: 1.35;
-  }
-  .juste { color: var(--vert) !important; }
-  .faux { color: var(--brique) !important; }
-  .progres { display: flex; align-items: center; gap: 12px; margin: 0 2px 16px; color: var(--doux); font-size: .95rem; font-weight: 700; }
-  .barre-progres { flex: 1; height: 12px; overflow: hidden; border-radius: 999px; background: #efe3d1; }
-  #barre-remplie { width: 0%; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--or), #e3b957); transition: width .25s ease; }
-
-  /* Boutons */
-  .commandes { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
-  .bouton {
-    min-height: 60px;
-    padding: 12px 22px;
-    border: 2px solid #c9b79e;
-    border-radius: 14px;
-    background: #fffdf8;
-    color: var(--encre);
-    font: 700 1.05rem/1.25 "Segoe UI", system-ui, sans-serif;
-    cursor: pointer;
-    transition: transform .12s ease, box-shadow .12s ease, background .12s ease;
-  }
-  .bouton:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(70,38,20,.12); background: #fff; }
-  .bouton.principal { border-color: var(--rouge); background: var(--rouge); color: #fff8e8; box-shadow: 0 5px 0 var(--rouge-fonce); }
-  .bouton.principal:hover { background: #8b2a3a; }
-  .bouton.principal:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--rouge-fonce); }
-  .bouton.principal.actif { border-color: var(--vert); background: var(--vert); box-shadow: 0 5px 0 #124a33; }
-  .discret { margin-top: 12px; text-align: center; }
-  .lien-bouton {
-    padding: 6px 10px;
-    border: 0;
-    background: transparent;
-    color: var(--doux);
-    font: 600 .9rem/1.4 "Segoe UI", system-ui, sans-serif;
-    text-decoration: underline;
-    text-underline-offset: 3px;
-    cursor: pointer;
-  }
-  .lien-bouton:hover { color: var(--encre); }
-  .micro-note { max-width: 38rem; margin: 18px auto 0; text-align: center; color: var(--doux); font-size: .84rem; }
-
-  /* Bravo final */
-  .bravo {
-    margin-top: 6px;
-    padding: 24px 18px;
-    text-align: center;
-    background: linear-gradient(135deg, #fff1c9, #fffaf0);
-    border: 2px solid var(--or);
-    border-radius: 18px;
-  }
-  .bravo-emoji { font-size: 2.8rem; line-height: 1; }
-  .bravo h3 { margin: 6px 0 4px; color: var(--rouge-fonce); font: 700 2rem/1.15 Georgia, serif; }
-  .bravo p { margin: 4px 0; }
-  .bravo-stats { color: var(--doux); font-weight: 700; }
-  .bravo-boutons { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 16px; }
-
-  /* Aide */
-  details.aide {
-    background: var(--carte);
-    border: 1px solid var(--bord);
-    border-radius: 16px;
-    padding: 0 18px;
-  }
-  details.aide summary { padding: 16px 0; color: var(--rouge-fonce); font-weight: 800; cursor: pointer; }
-  details.aide p { margin: 0 0 12px; font-size: .95rem; }
-  .pied { margin: 22px 8px 0; text-align: center; color: var(--doux); font-size: .92rem; line-height: 1.6; }
-  .pied .credits { font-size: .74rem; opacity: .8; }
-
-  @media (max-width: 720px) {
-    body { font-size: 19px; }
-    .cartes { grid-template-columns: 1fr; }
-    .panneau, .accordage-panneau { grid-template-columns: 1fr; }
-    .carte-note { min-height: 150px; }
-    .entete::after { display: none; }
-    .bouton { width: 100%; }
-  }
-
-  /* ===== Sans défilement : trois écrans, un seul visible, hauteur de fenêtre ===== */
-  html, body { height: 100%; }
-  body { overflow: hidden; font-size: 19px; }
-  .page { height: 100dvh; display: flex; flex-direction: column; max-width: 1080px; padding: 10px 14px 12px; }
-  .entete { margin: 0; padding: 10px 20px 12px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 16px; border-radius: 20px; }
-  .entete::after { top: 8px; }
-  .bonjour { margin: 0; padding: 3px 12px; font-size: .88rem; }
-  h1 { margin: 0; font-size: clamp(1.5rem, 4.5vh, 2.1rem); }
-  .intro { flex: 1 1 22rem; font-size: .95rem; line-height: 1.35; }
-  .signature { margin: 0 0 0 auto; font-size: .9rem; }
-  .reprise { flex: 1 1 100%; margin: 6px 0 0; padding: 6px 12px; font-size: .95rem; }
-  .nav-etapes { display: flex; gap: 8px; margin: 10px 0; }
-  .nav-etape {
-    flex: 1; min-height: 52px; display: flex; align-items: center; justify-content: center; gap: 10px;
-    border: 2px solid var(--bord); border-radius: 14px; background: var(--carte); color: var(--encre);
-    font: 800 1.05rem/1.2 "Segoe UI", system-ui, sans-serif; cursor: pointer;
-  }
-  .nav-etape .numero { width: 1.7rem; height: 1.7rem; font-size: .95rem; background: var(--or-clair); color: var(--rouge-fonce); }
-  .nav-etape.actif { background: var(--rouge); border-color: var(--rouge); color: #fff8e8; }
-  .nav-etape.actif .numero { background: #fff8e8; }
-  main { flex: 1; min-height: 0; display: flex; position: relative; }
-  /* Écrans inactifs masqués mais gardant leur largeur : la tablature
-     alphaTab se dessine donc correctement même avant d'être montrée. */
-  .ecran { display: flex; flex-direction: column; position: absolute; inset: 0; width: 100%; visibility: hidden; pointer-events: none; }
-  .ecran.actif { position: relative; visibility: visible; pointer-events: auto; flex: 1; min-width: 0; min-height: 0; }
-  .bloc { margin: 0; padding: clamp(12px, 2.2vh, 20px) clamp(14px, 3vw, 26px); overflow: hidden; }
-  h2 { margin: 0 0 8px; font-size: clamp(1.25rem, 3.4vh, 1.55rem); }
-  .accordage-intro { margin: 0 0 8px; font-size: .95rem; line-height: 1.4; }
-  .accordage-etat { margin: 0 0 8px; }
-  .cordes-etat { margin: 0 0 10px; }
-  .cordes-etat li { padding: 4px 12px; }
-  .panneau, .accordage-panneau { gap: 10px; }
-  .carte-note { min-height: 0; padding: 10px 12px; }
-  .grand { font-size: clamp(2rem, 6.5vh, 3.4rem); line-height: 1.05; }
-  .position { min-height: 0; font-size: 1rem; }
-  .schema { margin: 6px auto 0; max-width: 300px; width: 100%; }
-  .schema-case { height: clamp(19px, 3.4vh, 28px); }
-  .schema-tete { margin-bottom: 2px; font-size: .74rem; }
-  .schema-legende { margin-top: 5px; font-size: .76rem; line-height: 1.3; }
-  .instruction { margin-top: 6px; font-size: .88rem; line-height: 1.35; }
-  .etat-micro { margin-top: 2px; font-size: .9rem; }
-  .justesse { margin: 14px 4px 4px; }
-  .volume-ligne { margin-top: 6px; }
-  #retour, #accordage-message { margin: 8px 4px; font-size: 1.08rem; }
-  .progres { margin: 0 2px 8px; }
-  .commandes { gap: 10px; }
-  .bouton { min-height: 52px; padding: 9px 18px; }
-  .discret { margin-top: 4px; }
-  .micro-note { margin: 4px auto 0; font-size: .78rem; }
-  .astuce { margin: 0 0 10px; padding: 8px 14px; font-size: .92rem; line-height: 1.35; }
-  .legende-partition { margin: 8px 2px 6px; font-size: .85rem; line-height: 1.3; }
-  .cadre { flex: 1; min-height: 64px; margin: 0; overflow: auto; scrollbar-width: none; }
-  .cadre::-webkit-scrollbar { display: none; }
-  .cartes { gap: 10px; }
-  .carte-exercice { min-height: 68px; padding: 10px 14px; }
-  details.aide { margin-top: 12px; }
-  details.aide summary { padding: 12px 0; }
-  .pied { margin: 12px 4px 0; font-size: .85rem; line-height: 1.45; }
-  .bravo {
-    position: absolute; inset: auto 14px 14px 14px; z-index: 20; margin: 0; padding: 18px;
-    box-shadow: 0 14px 34px rgba(70,38,20,.25);
-  }
-  .bravo-emoji { font-size: 2.2rem; }
-  .bravo h3 { font-size: 1.7rem; }
-  @media (max-width: 720px) {
-    body { font-size: 17px; }
-    .page { padding: 8px 10px 10px; }
-    .entete { padding: 8px 14px 10px; }
-    .intro { flex-basis: 100%; font-size: .88rem; }
-    .signature { display: none; }
-    .nav-etape { min-height: 48px; font-size: .98rem; gap: 7px; }
-    .panneau, .accordage-panneau { grid-template-columns: 1fr 1fr; }
-    .carte-note { min-height: 0; padding: 8px; }
-    .grand { font-size: 1.9rem; }
-    .schema { max-width: 190px; }
-    .schema-grille { grid-template-columns: 2.4rem repeat(6, 1fr); }
-    .schema-tete { margin-left: 2.4rem; }
-    .schema-case { height: 21px; }
-    .schema-legende { display: none; }
-    .instruction { font-size: .8rem; }
-    .accordage-intro { font-size: .88rem; }
-    .commandes .bouton { flex: 1 1 42%; width: auto; min-height: 50px; padding: 8px 10px; font-size: .98rem; }
-    .cartes { grid-template-columns: 1fr; }
-    .carte-exercice { min-height: 60px; }
-    #retour, #accordage-message { font-size: 1rem; }
-  }
-  @media (max-height: 760px) {
-    .intro { display: none; }
-    .schema-legende { display: none; }
-    .micro-note { display: none; }
-    .grand { font-size: clamp(1.8rem, 6vh, 2.8rem); }
-    .schema-case { height: clamp(17px, 3vh, 24px); }
-    .instruction { font-size: .84rem; }
-    .nav-etape { min-height: 46px; }
-    .bouton { min-height: 48px; }
-  }
-
-  /* Compression pour que la tablature et les boutons tiennent aussi dans l'écran */
-  .schema { max-width: 260px; }
-  .schema-case { height: clamp(17px, 2.9vh, 24px); }
-  .grand { font-size: clamp(1.9rem, 5.6vh, 2.9rem); }
-  .cadre { min-height: 78px; }
-  @media (max-width: 720px) {
-    h1 { font-size: 1.45rem; }
-    .intro { font-size: .84rem; }
-    .panneau, .accordage-panneau { grid-template-columns: 1.28fr .72fr; gap: 8px; }
-    .etiquette { font-size: .68rem; }
-    .position { font-size: .92rem; }
-    .schema { max-width: 210px; }
-    .schema-tete { font-size: .66rem; line-height: 1.15; }
-    .schema-etiquette { font-size: .68rem; white-space: nowrap; padding-right: 5px; }
-    .schema-nom { font-size: .68rem; }
-    .schema-case { height: 19px; }
-    .instruction { font-size: .76rem; line-height: 1.28; }
-    .etat-micro { font-size: .8rem; }
-    .reperes { font-size: .66rem; }
-    .astuce { font-size: .84rem; padding: 6px 10px; margin-bottom: 8px; }
-    .accordage-intro { font-size: .84rem; }
-    .commandes { gap: 8px; }
-    .commandes .bouton { flex: 1 1 29%; min-height: 54px; font-size: .86rem; line-height: 1.2; padding: 7px 6px; }
-    .legende-partition, .micro-note { display: none; }
-    .cadre { min-height: 62px; margin-top: 8px; }
-    .discret { font-size: .85rem; }
-    .lien-bouton { font-size: .82rem; padding: 4px 4px; }
-  }
-
-  /* Tenir dans 720 px de haut comme dans 768 : tailles plafonnées */
-  .schema { max-width: 235px; }
-  .schema-case { height: 17px; }
-  .grand { font-size: clamp(1.9rem, 5vh, 2.5rem); }
-  .carte-note { padding: 8px 12px; }
-  .instruction { font-size: .85rem; }
-  @media (max-height: 900px) {
-    .intro, .schema-legende, .micro-note { display: none; }
-  }
-  @media (max-width: 720px) {
-    .accordage-intro { display: none; }
-    .schema-case { height: 16px; }
-    .grand { font-size: 1.75rem; }
-    .instruction { font-size: .74rem; }
-    .commandes .bouton { flex: 1 1 21%; font-size: .8rem; min-height: 58px; }
-    .carte-exercice { min-height: 56px; }
-    .pied { display: none; }
-    details.aide { margin-top: 10px; }
-  }
-
-  .schema-etiquette, .schema-nom { line-height: 1; }
-  .schema-tete { line-height: 1.15; }
-  .cadre { min-height: 0; }
-
-  /* Ordinateur : tablature en colonne de droite, à hauteur du panneau de note */
-  @media (min-width: 721px) {
-    #ecran-jouer.actif {
-      display: grid; grid-template-columns: 1.08fr .92fr; column-gap: 16px;
-      grid-template-rows: auto auto minmax(0, 1fr) auto auto auto auto;
-    }
-    #ecran-jouer h2, #ecran-jouer .astuce, #ecran-jouer #retour,
-    #ecran-jouer .progres, #ecran-jouer .commandes, #ecran-jouer .discret { grid-column: 1 / -1; }
-    #ecran-jouer .panneau { grid-column: 1; grid-row: 3; align-self: start; }
-    #ecran-jouer .legende-partition { grid-column: 2; grid-row: 3; align-self: start; margin: 0 2px; }
-    #ecran-jouer .cadre { grid-column: 2; grid-row: 3; margin-top: 34px; min-height: 0; }
-    #ecran-jouer .micro-note { display: none; }
-  }
-  @media (max-width: 720px) {
-    .cadre { min-height: 56px; }
-  }
-
-  .ecran > * { flex-shrink: 0; }
-  .ecran > .cadre { flex-shrink: 1; }
-  #retour, #accordage-message { min-height: 0; }
-  @media (max-width: 720px) {
-    #retour, #accordage-message { font-size: .95rem; margin: 6px 2px; }
-    .astuce { font-size: .8rem; }
-  }
-
-  @media (max-width: 720px) {
-    .cadre { min-height: 42px; }
-    .discret { margin-top: 2px; }
-    .lien-bouton { font-size: .78rem; padding: 2px 3px; }
-  }
-  /* Visite de retour : l’accueil remplace la présentation, sans ajouter de hauteur. */
-  .entete:has(.reprise:not([hidden])) .intro, .entete:has(.reprise:not([hidden])) .signature { display: none; }
-  .reprise { flex: 1 1 14rem; margin: 0; }
-  #ecran-accordage:has(.accordage-etat:not([hidden])) .accordage-intro { display: none; }
-  /* L’accordage se joue à vide : les cases 2 et 3 ne servent pas. */
-  #accordage-schema .schema-grille > :nth-child(n+15):nth-child(-n+28) { display: none; }
-  /* Fenêtre basse : la barre d’étapes dit déjà où l’on est. */
-  @media (max-height: 760px) {
-    h2, .astuce, .volume-ligne { display: none; }
-    .entete { padding-top: 6px; padding-bottom: 6px; }
-    .nav-etapes { margin: 6px 0; }
-  }
-  @media (max-height: 640px) {
-    .entete { display: none; }
-    .instruction { display: none; }
-  }
-  @media (max-width: 720px) and (max-height: 760px) {
-    .entete { display: none; }
-    .cadre { flex: 0 0 0 !important; min-height: 0; margin: 0; border: 0; }
-    .instruction { display: none; }
-    .carte-exercice .carte-sous-titre, details.aide { display: none; }
-  }
-  @media (max-width: 720px) and (max-height: 900px) {
-    h2, .astuce, .volume-ligne { display: none; }
-  }
-  /* Filet de sécurité : si la fenêtre est vraiment trop petite, rien ne devient inaccessible. */
-  .ecran.actif { overflow-y: auto; }
-  @media (max-width: 720px) and (max-height: 900px) { .carte-exercice .carte-sous-titre { display: none; } }
-  #attendue { font-size: clamp(1.35rem, 3.8vh, 2.1rem); line-height: 1.15; }
-  #ecran-morceaux .commandes { margin-top: 12px; }
-  #ecran-morceaux .commandes .bouton { flex: 0 1 auto; min-height: 52px; font-size: 1.05rem; padding: 10px 22px; }
-  @media (max-width: 720px) { #attendue { font-size: 1.2rem; } }
-  /* Découvrir */
-  .conseil { padding: 10px 16px; border-radius: 14px; background: #fff4d9; border: 1px solid #ebcf8c; }
-  .conseil p { margin: 4px 0; font-size: .98rem; line-height: 1.4; }
-  #jeu-message { margin: 10px 4px; text-align: center; font-weight: 800; color: var(--doux); }
-  .manche-touche { flex: 1 1 0 !important; min-height: 110px; display: flex; gap: 6px; padding: 8px; border-radius: 16px; background: #5a3a28; }
-  .corde-touche { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; padding: 6px 0; border: 0; border-radius: 10px; background: transparent; color: #fff8e8; font: 800 1rem/1 system-ui, sans-serif; cursor: pointer; }
-  .corde-touche .fil { flex: 1; width: 2px; margin-bottom: 8px; border-radius: 4px; background: #f3dfb0; }
-  .corde-touche.c1 .fil { width: 9px; } .corde-touche.c2 .fil { width: 7px; } .corde-touche.c3 .fil { width: 6px; }
-  .corde-touche.c4 .fil { width: 4px; } .corde-touche.c5 .fil { width: 3px; }
-  .corde-touche.vibre .fil { animation: vibre .6s ease-out; }
-  .corde-touche.bonne { background: var(--vert); }
-  .corde-touche.mauvaise { background: var(--brique); }
-  @keyframes vibre { 0%, 40% { transform: translateX(-4px); } 20%, 60% { transform: translateX(4px); } 80% { transform: translateX(-2px); } 100% { transform: none; } }
-  .son-aide { margin: 6px 0; text-align: center; font-size: .82rem; color: var(--doux); }
-  .cordes-etat { gap: 6px; }
-  .cordes-etat li { padding: 0; border: 0; background: none; }
-  .cordes-etat button { min-width: 44px; min-height: 40px; padding: 4px 10px; border: 2px solid var(--bord); border-radius: 999px; background: #fffdf8; color: var(--doux); font: 800 .9rem/1 system-ui, sans-serif; cursor: pointer; }
-  .cordes-etat button.actuelle, .cordes-etat button.choisie { border-color: var(--rouge); color: var(--rouge-fonce); background: #fff4d9; }
-  .cordes-etat button.accordee { border-color: var(--vert); color: var(--vert); background: var(--vert-fond); }
-  .bravo-etoiles { font-size: 2.4rem; color: var(--or); letter-spacing: .1em; }
-  .bravo.fete .bravo-emoji { animation: fete .8s ease 3; }
-  @keyframes fete { 50% { transform: scale(1.5) rotate(12deg); } }
-  @media (max-width: 720px) {
-    .nav-etape { flex-direction: column; gap: 2px; font-size: .82rem !important; padding: 3px 0; }
-    .nav-etape .numero { width: 1.35rem; height: 1.35rem; font-size: .78rem; }
-    .cordes-etat { flex-wrap: nowrap; gap: 3px; }
-    .cordes-etat li { flex: 1; }
-    .cordes-etat button { width: 100%; min-width: 0; padding: 4px 0; font-size: .8rem; }
-    .discret { line-height: 1.3; }
-  }
-  @media (max-width: 720px) and (max-height: 760px) { .son-aide { display: none; } }
-  @media (max-height: 600px) { #accordage-schema { display: none; } }
-  @media print {
-    body { background: #fff; font-size: 16px; }
-    .commandes, .discret, .micro-note, details.aide, .carte-badge { display: none !important; }
-    .bloc, .entete { box-shadow: none; break-inside: avoid; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    * { transition: none !important; scroll-behavior: auto !important; }
-  }
+@media (min-height:760px){
+  .carte-sous-titre{display:block}
+  .schema-case{height:24px}
+}
+@media (max-height:760px){.pied,.son-aide,#accordage-schema{display:none}.conseil p{line-height:1.25}}
+@media (max-height:760px){#ecran-accordage .carte-note.attendue .grand{grid-column:1;grid-row:1/3}#ecran-accordage .carte-note.attendue .instruction{grid-column:1/-1}#ecran-accordage .carte-note.attendue{grid-template-columns:auto 1fr}}
+@media (max-height:760px){.accordage-etat{display:none}}
+@media (max-height:600px) and (max-width:759px){h1{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.carte-exercice{min-height:52px}}
+/* Ordinateur et tablette en largeur */
+@media (min-width:760px){
+  .entete{flex-direction:row;align-items:center;justify-content:space-between}
+  .nav-etapes{width:32rem}
+  .ecran{padding:14px 22px}
+  .cartes{grid-template-columns:1fr 1fr}
+  .carte-numero{display:inline-grid;place-items:center;width:2.2rem;height:2.2rem;border-radius:10px;background:var(--or-clair);font-weight:800}
+  .carte-sous-titre{display:block}
+  .cordes-etat{grid-template-columns:repeat(6,1fr)}
+  .accordage-panneau{display:grid;grid-template-columns:1.4fr 1fr;gap:12px}
+  #ecran-jouer{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto minmax(0,1fr) auto auto auto;align-content:stretch}
+  #ecran-jouer>*{grid-column:1/-1}
+  #ecran-jouer>.panneau{grid-column:1;grid-row:2;display:flex;flex-direction:column;gap:8px;justify-content:center}
+  #ecran-jouer>.cadre{grid-column:2;grid-row:2;min-height:0}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <div class="page">
   <header class="entete">
-    <p class="bonjour" id="bonjour">Bonjour 👋</p>
-    <h1>La guitare, en douceur</h1>
-    <p class="intro">Quatre petits airs, note à note, sans lire la musique : jouez la corde montrée par le point doré, la page avance toute seule quand c’est juste.</p>
-    <p class="reprise" id="reprise" hidden></p>
+    <h1 id="titre-ecran" aria-live="polite">Accorder</h1>
+    <nav class="nav-etapes" aria-label="Étapes">
+      <button type="button" class="nav-etape" data-ecran="decouvrir"><span class="numero">1</span>Découvrir</button>
+      <button type="button" class="nav-etape actif" data-ecran="accordage" aria-current="step"><span class="numero">2</span>Accorder</button>
+      <button type="button" class="nav-etape" data-ecran="morceaux"><span class="numero">3</span>Morceau</button>
+      <button type="button" class="nav-etape" data-ecran="jouer"><span class="numero">4</span>Jouer</button>
+    </nav>
   </header>
-
-  <nav class="nav-etapes" aria-label="Étapes">
-    <button type="button" class="nav-etape" data-ecran="decouvrir" aria-pressed="false"><span class="numero">1</span> Découvrir</button>
-    <button type="button" class="nav-etape actif" data-ecran="accordage" aria-pressed="true"><span class="numero">2</span> Accorder</button>
-    <button type="button" class="nav-etape" data-ecran="morceaux" aria-pressed="false"><span class="numero">3</span> Morceau</button>
-    <button type="button" class="nav-etape" data-ecran="jouer" aria-pressed="false"><span class="numero">4</span> Jouer</button>
-  </nav>
 
   <main>
     <section class="bloc ecran" id="ecran-decouvrir" aria-labelledby="titre-decouvrir">
-      <h2 id="titre-decouvrir"><span class="numero">1</span>Découvrez votre guitare</h2>
+      <h2 id="titre-decouvrir" class="sr-only">Découvrez votre guitare</h2>
       <div class="conseil">
         <strong id="conseil-titre"></strong>
         <p id="conseil-texte"></p>
@@ -667,30 +188,34 @@
     </section>
 
     <section class="bloc ecran actif" id="ecran-accordage" aria-labelledby="titre-accordage">
-      <h2 id="titre-accordage"><span class="numero">2</span>Accordez votre guitare</h2>
+      <h2 id="titre-accordage" class="sr-only">Accordez votre guitare</h2>
       <p class="accordage-intro">Une corde désaccordée sonne faux même quand vous jouez juste. On vérifie les six cordes, une par une, tranquillement. Si votre guitare vient d’être accordée, passez directement aux morceaux.</p>
       <p class="accordage-etat" id="accordage-etat" hidden></p>
-      <ul class="cordes-etat" id="cordes-etat" aria-label="Choisir la corde, ou la reconnaissance automatique"></ul>
+      <div class="commandes modes">
+        <button id="mode-guide" class="bouton" type="button" aria-pressed="true">Je vous guide corde par corde</button>
+        <button id="mode-libre" class="bouton" type="button" aria-pressed="false">Je choisis une corde</button>
+      </div>
+      <ul class="cordes-etat" id="cordes-etat" aria-label="Les six cordes"></ul>
+      <div id="accordage-message" role="status" aria-live="polite">Touchez « Commencer l’accordage », puis autorisez le micro.</div>
       <div class="commandes">
+        <button id="accordage-arreter" class="bouton" type="button" hidden>Arrêter l’accordage</button>
         <button id="accordage-demarrer" class="bouton principal" type="button">🎤 Commencer l’accordage</button>
         <button id="accordage-ecouter" class="bouton" type="button">🔊 Écouter cette corde</button>
         <button id="accordage-suivante" class="bouton" type="button">Corde suivante →</button>
         <button id="aller-morceaux" class="bouton" type="button">Voir les morceaux →</button>
       </div>
-      <div class="discret"><button id="accordage-arreter" class="lien-bouton" type="button" hidden>Arrêter l’accordage</button></div>
-      <div id="accordage-message" role="status" aria-live="polite">Quand vous êtes prêt, commencez l’accordage. Chrome demandera l’autorisation du micro : cliquez sur « Autoriser ».</div>
       <div class="accordage-panneau">
         <div class="carte-note attendue">
           <div class="etiquette">Corde à accorder</div>
           <div class="grand" id="accordage-cible">Mi</div>
           <div class="position" id="accordage-position">Corde mi grave — la plus grosse</div>
           <div id="accordage-schema" class="schema" role="img" aria-label="Schéma du manche de la guitare"></div>
-          <p class="instruction">Jouez cette corde à vide. Si elle n’est pas juste, tournez très doucement sa clé, sur la tête, puis rejouez-la.</p>
+          <p class="instruction">Pas juste ? Tournez doucement sa clé, puis rejouez.</p>
         </div>
-        <div class="carte-note">
+        <div class="carte-note bande">
           <div class="etiquette">Ce que le micro entend</div>
           <div class="grand" id="accordage-entendue">–</div>
-          <p class="etat-micro" id="accordage-micro">Micro éteint pour l’instant.</p>
+          <p class="etat-micro" id="accordage-micro" role="status">Micro éteint pour l’instant.</p>
           <div class="justesse" title="Accordage : trop grave à gauche, juste au milieu, trop aigu à droite"><div id="accordage-aiguille"></div></div>
           <div class="reperes"><span>trop grave</span><span>juste</span><span>trop aigu</span></div>
         </div>
@@ -698,7 +223,7 @@
     </section>
 
     <section class="bloc ecran" id="ecran-morceaux" aria-labelledby="titre-morceaux">
-      <h2 id="titre-morceaux"><span class="numero">3</span>Choisissez votre morceau</h2>
+      <h2 id="titre-morceaux" class="sr-only">Choisissez votre morceau</h2>
       <div id="exercices" class="cartes"></div>
       <div class="commandes"><button id="aller-jouer" class="bouton principal" type="button">▶ Jouer ce morceau →</button></div>
     <details class="aide">
@@ -715,7 +240,7 @@
     </section>
 
     <section class="bloc ecran" id="ecran-jouer" aria-labelledby="titre-jouer">
-      <h2 id="titre-jouer"><span class="numero">4</span>Jouez la note montrée</h2>
+      <h2 id="titre-jouer" class="sr-only">Jouez la note montrée</h2>
       <p id="astuce" class="astuce"></p>
 
       <div class="panneau">
@@ -726,28 +251,28 @@
           <div id="schema" class="schema" role="img" aria-label="Schéma du manche de la guitare"></div>
           <p id="instruction" class="instruction"></p>
         </div>
-        <div class="carte-note">
+        <div class="carte-note bande">
           <div class="etiquette">Ce que le micro entend</div>
           <div class="grand" id="entendue">–</div>
-          <p id="etat-micro" class="etat-micro">Micro éteint pour l’instant.</p>
+          <p id="etat-micro" class="etat-micro" role="status">Micro éteint pour l’instant.</p>
           <div class="justesse" title="Justesse : trop grave à gauche, juste au milieu, trop aigu à droite"><div id="aiguille"></div></div>
           <div class="reperes"><span>trop grave</span><span>juste</span><span>trop aigu</span></div>
           <div class="volume-ligne">Volume du son <meter id="volume" max="1" value="0" aria-label="Volume du son capté"></meter></div>
         </div>
       </div>
 
-      <div id="retour" class="retour" role="status" aria-live="polite">1. Écoutez la note si vous voulez. 2. Activez le micro. 3. Jouez la corde montrée par le point doré.</div>
+      <div id="retour" class="retour" role="status" aria-live="polite">Activez le micro, puis jouez la corde du point doré.</div>
       <div class="progres">
-        <span id="progres">0 / 0 notes</span>
+        <span id="progres">Note 1</span><span id="reconnues">0 note reconnue</span>
         <div class="barre-progres" role="progressbar" aria-label="Progression dans le morceau" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"><div id="barre-remplie"></div></div>
       </div>
 
       <div class="commandes">
-        <button id="ecouter" class="bouton" type="button">🔊 1. Écouter la note</button>
-        <button id="micro" class="bouton principal" type="button">🎤 2. Activer le micro</button>
-        <button id="recommencer" class="bouton" type="button">↺ Recommencer le morceau</button>
+        <button id="ecouter" class="bouton" type="button">🔊 Écouter la note</button>
+        <button id="micro" class="bouton principal" type="button">🎤 Activer le micro</button>
+        <button id="recommencer" class="bouton" type="button">↺ Recommencer</button>
       </div>
-      <div class="discret"><button id="passer" class="lien-bouton" type="button">Je n’y arrive pas, passer cette note →</button> · <button id="changer-morceau" class="lien-bouton" type="button">Choisir un autre morceau</button> · <button id="demo" class="lien-bouton" type="button">▶ Écouter tout l’air</button></div>
+      <div class="discret"><button id="passer" class="lien-bouton" type="button">Passer cette note →</button><button id="changer-morceau" class="lien-bouton" type="button">Choisir un autre morceau</button><button id="demo" class="lien-bouton" type="button">▶ Écouter tout l’air</button></div>
       <p class="micro-note">Quand vous activerez le micro, Chrome demandera l’autorisation : cliquez sur « Autoriser ». Le micro sert seulement à reconnaître la note, rien n’est enregistré.</p>
 
       <p class="legende-partition">La tablature sert à suivre : rectangle doré = note à jouer, chiffre = case, <strong>0</strong> = sans appuyer.</p>
@@ -1055,7 +580,7 @@ const EXERCICES = [
   },
   {
     id: "rock",
-    nom: "Le p’tit rock",
+    nom: "Le p’tit rock de Papa",
     sousTitre: "Un petit rock original, dans l’esprit des années 60",
     badge: "Rock",
     astuce: "Un air de rock simple et original, dans l’esprit des années 60 : seulement les cordes La et Ré, cases 0 et 2. Les doigts restent bien en place.",
@@ -1099,7 +624,7 @@ const api = new alphaTab.AlphaTabApi($("partition"), {
       [alphaTab.NotationElement.EffectTempo, false],
     ]),
   },
-  display: { scale: 1.3, staveProfile: alphaTab.StaveProfile.Tab },
+  display: { scale: window.innerWidth < 760 ? 1 : 1.3, staveProfile: alphaTab.StaveProfile.Tab },
 });
 
 let notes = [], index = 0, exercice = 0, termine = false;
@@ -1111,14 +636,19 @@ function montrerEcran(nom) {
   if (nom !== "accordage") quitterAccordage();
   if (ecranActuel === "decouvrir" && nom !== "decouvrir") { progression._decouvert = true; sauverProgression(); }
   ecranActuel = nom;
+  $("titre-ecran").textContent = { decouvrir: "Découvrir", accordage: "Accorder", morceaux: "Choisir un morceau", jouer: "Jouer" }[nom];
   document.querySelectorAll(".ecran").forEach((e) =>
     e.classList.toggle("actif", e.id === "ecran-" + nom));
   document.querySelectorAll(".nav-etape").forEach((b) => {
     const actif = b.dataset.ecran === nom;
     b.classList.toggle("actif", actif);
-    b.setAttribute("aria-pressed", actif ? "true" : "false");
+    if (actif) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current");
   });
   window.scrollTo(0, 0);
+  $("ecran-" + nom).scrollTop = 0;
+  // Au clavier ou au lecteur d’écran : on suit le changement d’écran au lieu de rester sur un bouton disparu.
+  const ici = document.activeElement && document.activeElement.closest(".ecran");
+  if (ici && ici.id !== "ecran-" + nom) { const t = $("titre-" + nom); t.tabIndex = -1; t.focus({ preventScroll: true }); }
   if (nom === "jouer") {
     // Recadrer le curseur dans le cadre de la tablature.
     requestAnimationFrame(() => setTimeout(placerCurseur, 60));
@@ -1196,6 +726,7 @@ function charger(i) {
   $("volume").value = 0;
   $("barre-remplie").style.width = "0%";
   $("progres").textContent = "Un instant…";
+  $("reconnues").textContent = "";
   message("Le morceau se prépare…", "");
   api.tex(EXERCICES[i].tex);
 }
@@ -1226,16 +757,17 @@ function recommencer(reprise) {
   $("aiguille").style.left = "50%";
   $("bravo").hidden = true;
   boutonsPrets(true);
-  if (index > 0) message("On reprend où vous étiez, note " + (index + 1) + " sur " + notes.length + ". " + (flux ? "Jouez la corde montrée par le point doré." : "Activez le micro, puis jouez la corde montrée par le point doré."), "");
-  else if (flux) message("Jouez la corde montrée par le point doré. La page avancera toute seule quand ce sera juste.", "");
-  else message("1. Écoutez la note si vous voulez. 2. Activez le micro. 3. Jouez la corde montrée par le point doré.", "");
+  if (index > 0) message("On reprend où vous étiez. " + (flux ? "Jouez la corde du point doré." : "Activez le micro."), "");
+  else if (flux) message("Jouez la corde du point doré : la page avance seule.", "");
+  else message("Activez le micro, puis jouez la corde du point doré.", "");
   afficherAttendue();
 }
 
 function majProgression() {
   const total = notes.length || 0;
   const fait = Math.min(index, total);
-  $("progres").textContent = fait + " / " + total + " notes";
+  $("progres").textContent = total ? "Note " + Math.min(index + 1, total) + " sur " + total : "";
+  $("reconnues").textContent = reussies + (reussies > 1 ? " notes reconnues" : " note reconnue");
   $("barre-remplie").style.width = total ? (100 * fait / total) + "%" : "0%";
   const barre = document.querySelector(".barre-progres");
   if (barre) { barre.setAttribute("aria-valuemax", String(total)); barre.setAttribute("aria-valuenow", String(fait)); }
@@ -1263,7 +795,7 @@ function placerCurseur(k) {
 function dessinerSchema(string, fret, hote) {
   const noms = ["Mi", "La", "Ré", "Sol", "Si", "Mi"];
   const lignes = ["à vide", "case 1", "case 2", "case 3"];
-  let html = '<p class="schema-tete">▲ Tête de la guitare (là où on l’accorde)</p><div class="schema-grille">';
+  let html = '<p class="schema-tete">▲ Tête du manche (là où on l’accorde)</p><div class="schema-grille">';
   lignes.forEach((ligne, f) => {
     html += '<div class="schema-etiquette">' + ligne + '</div>';
     for (let corde = 1; corde <= 6; corde++) {
@@ -1283,11 +815,11 @@ function afficherAttendue() {
   if (!n) { terminer(); return; }
   const { fret, string, realValue } = n.note;
   $("attendue").textContent = "Corde " + CORDES[string - 1];
-  $("position").textContent = (fret === 0 ? "sans appuyer" : "doigt sur la case " + fret) + " (note " + nomNote(realValue) + ")";
+  $("position").textContent = fret === 0 ? "Case 0 : sans appuyer" : "Doigt sur la case " + fret;
   dessinerSchema(string, fret);
   $("instruction").textContent = fret === 0
-    ? "N’appuyez nulle part. Avec le pouce droit, faites sonner seulement cette corde."
-    : "Main gauche : appuyez sur cette corde, case " + fret + " (comptée depuis la tête), doigt près de la barre du bas. Main droite : pouce sur la même corde.";
+    ? "Pincez cette corde avec le pouce droit."
+    : "Doigt gauche près de la barre du bas, pouce droit sur la même corde.";
   $("aiguille").style.left = "50%";
   progression._dernier = EXERCICES[exercice].id;
   progression._positions[EXERCICES[exercice].id] = { index, reussies, passees: notesPassees };
@@ -1306,8 +838,9 @@ function terminer() {
   if (termine) return;
   termine = true;
   const total = notes.length;
-  $("attendue").textContent = "Bravo !";
+  $("attendue").textContent = "Fini";
   $("position").textContent = "Morceau terminé";
+  $("instruction").textContent = "";
   $("curseur").hidden = true;
   majProgression();
   const reconnues = reussies === total
@@ -1326,17 +859,16 @@ function terminer() {
   $("bravo").classList.toggle("fete", reussite);
   delete progression._positions[EXERCICES[exercice].id];
   sauverProgression();
-  $("reprise").hidden = true; // l’accueil de la visite ne doit pas contredire la réussite
-  const tous = nbReussis() === EXERCICES.length;
+  const tous = reussite && nbReussis() === EXERCICES.length;
   $("bravo-titre").textContent = tous ? "Les quatre airs sont à vous"
-    : reussite ? "Bravo !" : "Vous êtes allé jusqu’au bout";
+    : reussite ? "Bravo !" : reussies ? "Morceau terminé" : "On réessaiera tranquillement";
+  document.querySelector(".bravo-emoji").textContent = reussite ? "🎉" : "🎸";
   $("bravo-texte").textContent = tous
     ? "Vous avez terminé les quatre morceaux, jusqu’au p’tit rock. Ils restent ici, à rejouer quand vous voulez."
     : reussite
       ? "Vous avez terminé « " + EXERCICES[exercice].nom + " ». Encore " +
         (EXERCICES.length - nbReussis()) + " morceau" + (EXERCICES.length - nbReussis() > 1 ? "x" : "") + " à découvrir, à votre rythme."
-      : "C’est déjà bien d’être allé au bout de « " + EXERCICES[exercice].nom +
-        " ». Rejouez-le quand vous voulez : les notes viendront, une à une, et le morceau sera marqué réussi quand au moins la moitié seront reconnues.";
+      : "« " + EXERCICES[exercice].nom + " » sera réussi quand au moins la moitié des notes seront reconnues. Rejouez-le quand vous voulez.";
   $("bravo-stats").textContent = reconnues;
   $("suivant").textContent = (exercice + 1 < EXERCICES.length) ? "Morceau suivant →" : "Revenir au premier morceau →";
   $("bravo").hidden = false;
@@ -1354,7 +886,7 @@ function passerNote() {
   reinitialiserDetection();
   $("entendue").textContent = "–";
   $("aiguille").style.left = "50%";
-  if (index < notes.length) message("Pas de souci, on passe à la suivante. Rien ne presse.", "");
+  if (index < notes.length) message("Note passée. Rien ne presse.", "");
   afficherAttendue();
 }
 
@@ -1425,7 +957,7 @@ async function demarrerMicro() {
   if (occupe) return false; // évite la double activation (double clic)
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
     $("etat-micro").textContent = "Micro indisponible dans ce navigateur.";
-    message("Le micro n’est pas disponible dans ce navigateur. Vous pouvez écouter chaque note avec « 1. Écouter la note ».", "faux");
+    message("Pas de micro ici. Vous pouvez écouter chaque note.", "faux");
     return false;
   }
   occupe = true;
@@ -1439,8 +971,10 @@ async function demarrerMicro() {
         audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
       });
     } catch (e) {
-      if (e && e.name === "NotAllowedError") message("Le micro est refusé pour l’instant. Cliquez sur l’icône à gauche de l’adresse dans Chrome, autorisez le micro, puis réessayez.", "faux");
-      else message("Aucun micro utilisable n’a été trouvé. Vous pouvez quand même écouter les notes et avancer à votre rythme.", "faux");
+      $("micro").textContent = "🎤 Réessayer le micro";
+      $("accordage-demarrer").textContent = "🎤 Réessayer le micro";
+      if (e && e.name === "NotAllowedError") message("Micro refusé. Autorisez-le, puis réessayez.", "faux");
+      else message("Aucun micro trouvé. Vous pouvez quand même écouter et passer les notes.", "faux");
       contexte.close().catch(() => {});
       contexte = null;
       return false;
@@ -1470,13 +1004,13 @@ async function demarrerMicro() {
       else analyser(res, volume);
     }, 40);
     $("micro").textContent = "🎤 Couper le micro";
-    $("etat-micro").textContent = "Micro allumé : jouez, je vous écoute.";
+    $("etat-micro").textContent = "Micro allumé : jouez.";
     $("etat-micro").classList.add("ecoute");
     $("micro").classList.add("actif");
     $("accordage-micro").textContent = "Micro allumé : jouez la corde, je vous écoute.";
     $("accordage-micro").classList.add("ecoute");
     if (mode === "morceau")
-      message("Jouez la corde montrée par le point doré, tranquillement. La page avancera toute seule quand ce sera juste.", "");
+      message("Jouez la corde du point doré : la page avance seule.", "");
     return true;
   } finally {
     occupe = false;
@@ -1490,14 +1024,14 @@ function arreter() {
   if (contexte) contexte.close();
   flux = contexte = null; muetJusqua = 0; mode = "morceau";
   $("volume").value = 0;
-  $("micro").textContent = "🎤 2. Activer le micro";
+  $("micro").textContent = "🎤 Activer le micro";
   $("etat-micro").textContent = "Micro éteint pour l’instant.";
   $("etat-micro").classList.remove("ecoute");
   $("micro").classList.remove("actif");
   $("accordage-micro").textContent = "Micro éteint pour l’instant.";
   $("accordage-micro").classList.remove("ecoute");
   if (accordageEnCours) arreterAccordage(false);
-  message("Micro coupé. Vous pouvez continuer à écouter les notes ou le rallumer quand vous voulez.", "");
+  message("Micro coupé. Rallumez-le quand vous voulez.", "");
 }
 
 // ---------- Écouter la note attendue (petit son de guitare) ----------
@@ -1566,7 +1100,7 @@ let cordeAccord = 0, accordageEnCours = false;
 // Une vraie corde tremble et s’éteint vite : on juge sur les dernières mesures, pas sur une suite parfaite.
 let mesures = [], trous = 0, derniereAccordee = null;
 // Automatique : la page reconnaît la corde. Toucher une pastille l’impose.
-let accordAuto = true, candidate = -1, vues = 0;
+let accordAuto = false, candidate = -1, vues = 0;
 
 // La corde à vide la plus proche ; null si le son est trop loin de toute corde pour conseiller sans risque.
 function cordeEntendue(exact) {
@@ -1585,21 +1119,26 @@ function messageAccord(texte, classe) {
 }
 
 function majCordesEtat() {
-  $("cordes-etat").innerHTML =
-    '<li><button type="button" data-corde="auto" class="' + (accordAuto ? "choisie" : "") + '">Auto</button></li>' +
-    CORDES_ACCORD.map((c, i) =>
-      '<li><button type="button" data-corde="' + i + '" aria-label="Accorder la corde ' + c.corde + '" class="' +
-      [cordesAccordees.has(i) ? "accordee" : "", i === cordeAccord && (!accordAuto || accordageEnCours) ? "actuelle" : ""].join(" ") + '">' +
-      c.nom + (cordesAccordees.has(i) ? " ✓" : "") + "</button></li>").join("");
+  $("mode-guide").setAttribute("aria-pressed", String(!accordAuto));
+  $("mode-libre").setAttribute("aria-pressed", String(accordAuto));
+  $("cordes-etat").innerHTML = CORDES_ACCORD.map((c, i) => {
+    const choisie = i === cordeAccord, juste = cordesAccordees.has(i);
+    const etat = juste ? "Juste ✓" : choisie ? "Choisie ✓" : "&nbsp;";
+    return '<li><button type="button" data-corde="' + i + '" aria-pressed="' + choisie + '" class="' +
+      [juste ? "accordee" : "", choisie ? "actuelle" : ""].join(" ") + '">' +
+      (i === 0 ? "Mi grave" : i === 5 ? "Mi aigu" : c.nom) + "<small>" + etat + "</small></button></li>";
+  }).join("");
 }
 
-function choisirCorde(valeur) {
-  accordAuto = valeur === "auto";
-  if (!accordAuto) cordeAccord = +valeur;
+// valeur : numéro de corde ou "auto" (la page reconnaît la corde jouée) ; libre : rester en « Je choisis ».
+function choisirCorde(valeur, libre) {
+  accordAuto = valeur === "auto" || !!libre;
+  if (valeur !== "auto") cordeAccord = +valeur;
   derniereAccordee = null; candidate = -1; vues = 0;
   afficherCordeAccord();
-  messageAccord(accordAuto ? "Jouez n’importe quelle corde à vide, je la reconnais."
-    : "Jouez la corde " + CORDES_ACCORD[cordeAccord].corde + ", " + CORDES_ACCORD[cordeAccord].desc + ", à vide.");
+  const c = CORDES_ACCORD[cordeAccord];
+  messageAccord(valeur === "auto" ? "Touchez une corde, ou jouez-la : je la reconnais."
+    : "Corde " + c.corde + " : " + c.desc + ", jouée sans appuyer.");
 }
 
 function afficherCordeAccord() {
@@ -1617,17 +1156,18 @@ async function demarrerAccordage() {
   if (accordageEnCours) return;
   accordageEnCours = true;
   mode = "accordage";
-  if (accordAuto) cordeAccord = 0;
   candidate = -1; vues = 0;
   derniereAccordee = null;
   cordesAccordees.clear();
   afficherCordeAccord();
   $("accordage-demarrer").textContent = "🎤 Accordage en cours…";
   $("accordage-demarrer").disabled = true;
+  $("accordage-demarrer").hidden = true;
   $("accordage-arreter").hidden = false;
   if (!flux && !(await demarrerMicro())) {
     const erreur = $("retour").textContent;
     arreterAccordage(false);
+    $("accordage-demarrer").textContent = "🎤 Réessayer le micro";
     messageAccord(erreur, "faux");
     return;
   }
@@ -1647,11 +1187,12 @@ function arreterAccordage(annoncer) {
   if (mode === "accordage") mode = "morceau";
   $("accordage-demarrer").textContent = "🎤 Commencer l’accordage";
   $("accordage-demarrer").disabled = false;
+  $("accordage-demarrer").hidden = false;
   $("accordage-arreter").hidden = true;
   majCordesEtat();
   if (notes.length && !termine)
-    message(flux ? "Jouez la corde montrée par le point doré. La page avancera toute seule quand ce sera juste."
-      : "1. Écoutez la note si vous voulez. 2. Activez le micro. 3. Jouez la corde montrée par le point doré.", "");
+    message(flux ? "Jouez la corde du point doré : la page avance seule."
+      : "Activez le micro, puis jouez la corde du point doré.", "");
   if (annoncer !== false)
     messageAccord(flux
       ? "Accordage arrêté. Le micro reste allumé pour les morceaux, dans « Jouer »."
@@ -1669,7 +1210,7 @@ function terminerAccordage() {
   if (contexte) muetJusqua = contexte.currentTime + 2.0;
   arreterAccordage(false);
   messageAccord(toutes
-    ? "🎉 Votre guitare est accordée, les six cordes sont justes. Choisissez un morceau dans « Morceau », le micro est déjà allumé."
+    ? "🎉 Les six cordes sont justes. Choisissez un morceau."
     : "Accordage terminé pour cette fois : " + cordesAccordees.size + " corde" + (cordesAccordees.size > 1 ? "s" : "") +
       " juste" + (cordesAccordees.size > 1 ? "s" : "") + " sur 6. Vous pouvez recommencer l’accordage quand vous voulez, ou jouer les morceaux.",
     toutes ? "juste" : "");
@@ -1764,7 +1305,7 @@ function validerCordeAccord() {
     terminerAccordage();
     $("accordage-cible").textContent = c.nom + " ✓";
     $("accordage-aiguille").style.left = "50%";
-    messageAccord("✔ Corde " + c.corde + " accordée. " + $("accordage-message").textContent, "juste");
+    messageAccord($("accordage-message").textContent, "juste");
     return;
   }
   if (accordAuto) {
@@ -1792,8 +1333,14 @@ $("micro").onclick = demarrer;
 $("accordage-demarrer").onclick = demarrerAccordage;
 $("accordage-arreter").onclick = () => arreterAccordage(true);
 $("accordage-ecouter").onclick = ecouterCordeAccord;
-$("cordes-etat").onclick = (e) => { const b = e.target.closest("button"); if (b) choisirCorde(b.dataset.corde); };
-$("accordage-suivante").onclick = () => { if (accordageEnCours) cordeSuivanteAccord(); else demarrerAccordage(); };
+$("cordes-etat").onclick = (e) => { const b = e.target.closest("button"); if (b) choisirCorde(+b.dataset.corde, accordAuto); };
+// Avancer d’une corde ne demande jamais le micro.
+$("accordage-suivante").onclick = () => {
+  if (accordageEnCours) { cordeSuivanteAccord(); return; }
+  choisirCorde((cordeAccord + 1) % CORDES_ACCORD.length, accordAuto);
+};
+$("mode-guide").onclick = () => choisirCorde(cordeAccord, false);
+$("mode-libre").onclick = () => choisirCorde("auto");
 afficherCordeAccord();
 if (progression._accordage) {
   $("accordage-etat").hidden = false;
@@ -1814,15 +1361,10 @@ majCartes();
   let choix = dernier;
   if (choix < 0 || (!positionDe(EXERCICES[choix].id) && estReussi(EXERCICES[choix].id)))
     choix = Math.max(0, EXERCICES.findIndex((e) => !estReussi(e.id)));
-  if (faits > 0 || EXERCICES.some((e) => positionDe(e.id))) {
-    $("bonjour").textContent = "Content de vous revoir 👋";
-    const reprise = $("reprise");
-    reprise.hidden = false;
-    reprise.textContent = faits === EXERCICES.length
-      ? "Vous aviez réussi les quatre airs. Ils sont toujours là, à rejouer quand vous voulez."
-      : (faits > 0 ? "Vous avez déjà réussi " + faits + " morceau" + (faits > 1 ? "x" : "") + " sur " + EXERCICES.length + ". " : "") +
-        (positionDe(EXERCICES[choix].id) ? "On reprend où vous étiez, tranquillement." : "Voici le morceau suivant, tranquillement.");
-  }
+  if (faits > 0 || EXERCICES.some((e) => positionDe(e.id)))
+    $("accordage-message").textContent = positionDe(EXERCICES[choix].id)
+      ? "Content de vous revoir. On reprend où vous étiez : touchez « Jouer »."
+      : "Content de vous revoir. Accordez, puis choisissez un morceau.";
   charger(choix);
 })();
 
