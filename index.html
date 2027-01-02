@@ -615,7 +615,51 @@ function detectPitch(buf, sampleRate, minF = 70, maxF = 1400) {
   }
   return null;
 }
-if (typeof module !== "undefined") module.exports = { detectPitch };
+// Quelle note vient d'être pincée, même si les cordes précédentes résonnent encore ?
+// YIN entend alors un mélange et ne répond plus. Ici on compare le spectre d'avant l'attaque
+// à celui d'après : seul ce qui est nouveau compte.
+// Quatre fois moins d’échantillons suffisent ici (rien au-dessus de 4 kHz), et le téléphone calcule quatre fois plus vite.
+function fenetrer(x) {
+  const y = new Float32Array(x.length >> 2);
+  for (let i = 0; i < y.length; i++)
+    y[i] = (x[4 * i] + x[4 * i + 1] + x[4 * i + 2] + x[4 * i + 3]) / 4 * (0.5 - 0.5 * Math.cos(2 * Math.PI * i / y.length));
+  return y;
+}
+function amplitude(x, f, sr) { // Goertzel
+  const w = 2 * Math.cos(2 * Math.PI * f / sr);
+  let s1 = 0, s2 = 0;
+  for (let i = 0; i < x.length; i++) { const s = x[i] + w * s1 - s2; s2 = s1; s1 = s; }
+  return Math.sqrt(Math.max(0, s1 * s1 + s2 * s2 - w * s1 * s2)) * 4 / x.length;
+}
+// avant, apres : deux extraits de même longueur (8192 échantillons). Renvoie {midi, force}.
+function nouvelleNote(avant, apres, sampleRate) {
+  sampleRate /= 4;
+  const a = fenetrer(avant), b = fenetrer(apres), scores = [], base = [], impairs = [];
+  for (let m = 38; m <= 79; m++) {
+    const h = [];
+    for (let k = 1; k <= 5; k++) {
+      let mieux = 0;
+      for (const d of [-0.25, 0, 0.25]) {
+        const f = k * 440 * 2 ** ((m - 69 + d) / 12);
+        mieux = Math.max(mieux, amplitude(b, f, sampleRate) - 1.1 * amplitude(a, f, sampleRate));
+      }
+      h.push(mieux);
+    }
+    let s = h[0] + h[1] + h[2] + h[3] + h[4];
+    if (h[0] + h[2] + h[4] < 0.22 * s) s *= 0.4; // tout est sur les harmoniques paires : c'est l'octave au-dessus
+    scores[m] = s;
+    base[m] = h[0];
+    impairs[m] = Math.max(0, h[0]) + Math.max(0, h[2]) + Math.max(0, h[4]);
+  }
+  let midi = 38;
+  for (let m = 39; m <= 79; m++) if (scores[m] > scores[midi]) midi = m;
+  const force = scores[midi];
+  // Préférer la note une octave plus bas quand sa fondamentale est bien là.
+  if (scores[midi - 12] > 0.7 * force && base[midi - 12] > 0.2 * base[midi]) midi -= 12;
+  // impair : ce qui est apparu sur les harmoniques impaires de la note une octave plus bas.
+  return { midi, force, impair: impairs[midi - 12] / force };
+}
+if (typeof module !== "undefined") module.exports = { detectPitch, nouvelleNote };
 
 </script>
 <script>
@@ -837,7 +881,7 @@ api.scoreLoaded.on((score) => {
 api.postRenderFinished.on(() => placerCurseur());
 
 function reinitialiserDetection() {
-  dernier = null; compteur = 0; validee = null; creux = Infinity; erreurs = 0;
+  dernier = null; compteur = 0; libre = true; attaque = null; derniere = null; erreurs = 0;
 }
 
 // reprise : position enregistrée, ou rien pour repartir de la première note.
@@ -989,19 +1033,64 @@ function passerNote() {
 // ---------- Comparaison de la note jouée ----------
 const TOLERANCE = 50; // cents
 const STABLE = 4;     // analyses consécutives avant de juger
-let dernier = null, compteur = 0, validee = null, creux = Infinity, erreurs = 0;
+let dernier = null, compteur = 0, erreurs = 0;
+// libre : une nouvelle note peut être validée. Après une réussite, il faut pincer à nouveau
+// (ou un silence) : la corde qui résonne encore ne compte pas deux fois.
+let libre = true, attaque = null, derniere = null; // dernière note réussie
+// Sous ce volume, c’est du silence. Il s’adapte au bruit de fond : le micro d’un téléphone capte parfois très bas.
+let seuil = 0.008, plancher = 0;
 
-function analyser(res, volume) {
+function valider(ecart) {
+  const accord = Math.abs(ecart) > 20 ? (ecart > 0 ? " (un tout petit peu haut)" : " (un tout petit peu bas)") : "";
+  serie++;
+  message("✔ Bravo, c’est juste !" + accord + (serie >= 3 ? " " + serie + " à la suite 🔥" : ""), "juste");
+  const carte = document.querySelector(".carte-note.attendue");
+  carte.classList.remove("reussie"); void carte.offsetWidth; carte.classList.add("reussie");
+  reussies++;
+  libre = false; attaque = null; compteur = 0; dernier = null;
+  derniere = notes[index].note.realValue;
+  index++;
+  afficherAttendue();
+}
+
+function signalerFaux(midi, cible) {
+  erreurs++;
+  const aide = erreurs >= 3
+    ? " Si ça ne passe toujours pas, la corde est peut-être désaccordée, ou passez cette note sans souci."
+    : "";
+  if ((midi - cible) % 12 === 0) {
+    message("C’est la bonne note, mais pas sur la bonne corde. Regardez le point doré sur le schéma." + aide, "faux");
+  } else {
+    const nomEntendu = nomNote(midi), nomAttendu = nomNote(cible);
+    if (Math.abs(midi - cible) === 1) message("Tout près ! Vous avez joué " + nomEntendu + ", et il faut " + nomAttendu + "." + aide, "faux");
+    else message("Pas encore : la note à jouer est " + nomAttendu + ", sur la corde montrée par le point doré." + aide, "faux");
+  }
+}
+
+// res : ce que YIN entend ; pincee : la note qui vient d’être pincée, isolée de la résonance (ou null).
+function analyser(res, volume, pincee) {
   const attendue = notes[index];
   if (!attendue || termine) return;
-  // Après une note validée, on ignore sa résonance jusqu’à une nouvelle attaque.
-  if (validee !== null) {
-    creux = Math.min(creux, volume);
-    const autre = res && Math.round(69 + 12 * Math.log2(res.freq / 440)) !== validee;
-    if (volume < 0.008 || volume > creux * 1.8 || autre) validee = null;
-    else return;
+  const cible = attendue.note.realValue;
+  if (volume < seuil && pincee == null) { libre = true; dernier = null; compteur = 0; return; }
+  if (!libre) return;
+  if (pincee === cible) {
+    $("entendue").textContent = nomNote(cible);
+    $("aiguille").style.left = "50%";
+    valider(0);
+    return;
   }
-  if (!res || volume < 0.008) { dernier = null; compteur = 0; return; }
+  // La note isolée est une autre : on le dit, et la bonne note qui résonne encore ne compte pas.
+  // Exception : la même note repincée ressort surtout par son octave. On la croit si quelque chose de
+  // nouveau apparaît aussi sur ses harmoniques impaires (l’octave au-dessus n’en a pas) et si YIN l’entend.
+  const repincee = cible === derniere && pincee === cible + 12 && attaque && attaque.impair > 0.03 && res && Math.abs(69 + 12 * Math.log2(res.freq / 440) - cible) * 100 <= TOLERANCE;
+  if (pincee != null && !repincee) {
+    attaque.autre = true; dernier = null; compteur = 0;
+    $("entendue").textContent = nomNote(pincee);
+    signalerFaux(pincee, cible);
+    return;
+  }
+  if (!res) { dernier = null; compteur = 0; return; }
   const exact = 69 + 12 * Math.log2(res.freq / 440);
   const midi = Math.round(exact);
   compteur = midi === dernier ? compteur + 1 : 1;
@@ -1009,32 +1098,13 @@ function analyser(res, volume) {
   $("entendue").textContent = nomNote(midi);
   if (compteur < STABLE) return;
 
-  const cible = attendue.note.realValue;
   const ecart = (exact - cible) * 100;
   $("aiguille").style.left = 50 + Math.max(-50, Math.min(50, ecart / 2)) + "%";
-  if (Math.abs(ecart) <= TOLERANCE) {
-    const accord = Math.abs(ecart) > 20 ? (ecart > 0 ? " (un tout petit peu haut)" : " (un tout petit peu bas)") : "";
-    serie++;
-    message("✔ Bravo, c’est juste !" + accord + (serie >= 3 ? " " + serie + " à la suite 🔥" : ""), "juste");
-    const carte = document.querySelector(".carte-note.attendue");
-    carte.classList.remove("reussie"); void carte.offsetWidth; carte.classList.add("reussie");
-    reussies++;
-    validee = midi; creux = volume; compteur = 0;
-    index++;
-    afficherAttendue();
-  } else {
-    if (compteur === STABLE) erreurs++;
-    const aide = erreurs >= 3
-      ? " Si ça ne passe toujours pas, la corde est peut-être désaccordée, ou passez cette note sans souci."
-      : "";
-    if ((midi - cible) % 12 === 0) {
-      message("C’est la bonne note, mais pas sur la bonne corde. Regardez le point doré sur le schéma." + aide, "faux");
-    } else {
-      const nomEntendu = nomNote(midi), nomAttendu = nomNote(cible);
-      if (Math.abs(midi - cible) === 1) message("Tout près ! Vous avez joué " + nomEntendu + ", et il faut " + nomAttendu + "." + aide, "faux");
-      else message("Pas encore : la note à jouer est " + nomAttendu + ", sur la corde montrée par le point doré." + aide, "faux");
-    }
-  }
+  // Juste après un pincement, on attend d’avoir isolé la note avant de juger.
+  if (attaque && attaque.vues.length < 2) { compteur = STABLE - 1; return; }
+  if (attaque && attaque.autre) return;
+  if (Math.abs(ecart) <= TOLERANCE) valider(ecart);
+  else if (compteur === STABLE) signalerFaux(midi, cible);
 }
 
 // ---------- Micro ----------
@@ -1092,19 +1162,44 @@ async function demarrerMicro() {
       return false;
     }
     const noeud = contexte.createAnalyser();
-    noeud.fftSize = 4096;
+    noeud.fftSize = 32768;
     contexte.createMediaStreamSource(flux).connect(noeud);
-    const tampon = new Float32Array(noeud.fftSize);
+    const long = new Float32Array(noeud.fftSize);
+    const recent = []; // volume et brillance des derniers instants, pour sentir une corde qu’on pince
+    attaque = null; plancher = 0; seuil = 0.008;
     minuterie = setInterval(() => {
-      noeud.getFloatTimeDomainData(tampon);
-      let s = 0;
+      noeud.getFloatTimeDomainData(long);
+      const tampon = long.subarray(long.length - 4096);
+      let s = 0, d = 0;
       for (const x of tampon) s += x * x;
-      const volume = Math.sqrt(s / tampon.length);
+      for (let i = 2048; i < 4096; i++) { const e = tampon[i] - tampon[i - 1]; d += e * e; }
+      const volume = Math.sqrt(s / tampon.length), brillance = Math.sqrt(d / 2048);
       $("volume").value = Math.min(1, volume * 5);
-      if (contexte.currentTime < muetJusqua) return;
-      const res = volume < 0.008 ? null : detectPitch(tampon, contexte.sampleRate);
+      plancher = Math.max(0.0002, plancher ? Math.min(volume, plancher * 1.01) : volume);
+      seuil = Math.min(0.01, Math.max(0.0025, plancher * 3));
+      const maintenant = contexte.currentTime;
+      if (maintenant < muetJusqua) { attaque = null; recent.length = 0; return; }
+      const pincement = volume >= seuil && recent.length >= 3 &&
+        (brillance > 1.6 * Math.min(...recent.map((r) => r.b)) || volume > 1.5 * Math.min(...recent.map((r) => r.v)));
+      recent.push({ v: volume, b: brillance });
+      if (recent.length > 5) recent.shift();
+      if (attaque && maintenant - attaque.t > 2) attaque = null;
+      if (pincement && (!attaque || maintenant - attaque.t > 0.4)) {
+        libre = true;
+        // Ce qui résonnait juste avant l’attaque (on recule de 80 ms).
+        attaque = { t: maintenant, avant: long.slice(long.length - 8192 - 3840, long.length - 3840), vues: [] };
+      }
+      // La note qui vient d’être pincée, isolée de celles qui résonnent : deux mesures d’accord.
+      let pincee = null;
+      if (mode === "morceau" && attaque && attaque.vues.length < 2 && maintenant - attaque.t >= [0.18, 0.3][attaque.vues.length]) {
+        const n = nouvelleNote(attaque.avant, long.subarray(long.length - 8192), contexte.sampleRate);
+        attaque.vues.push(n.force > 0.8 * volume ? n.midi : null);
+        attaque.impair = n.impair;
+        if (attaque.vues.length === 2 && attaque.vues[0] === attaque.vues[1]) pincee = attaque.vues[1];
+      }
+      const res = volume < seuil ? null : detectPitch(tampon, contexte.sampleRate);
       if (mode === "accordage") analyserAccordage(res, volume);
-      else analyser(res, volume);
+      else analyser(res, volume, pincee);
     }, 40);
     garderAllume();
     $("micro").textContent = "🎤 Couper le micro";
@@ -1126,7 +1221,7 @@ function arreter() {
   clearInterval(minuterie);
   if (flux) flux.getTracks().forEach((t) => t.stop());
   if (contexte) contexte.close();
-  flux = contexte = null; muetJusqua = 0; mode = "morceau";
+  flux = contexte = null; muetJusqua = 0; mode = "morceau"; attaque = null;
   if (veille) veille.release().catch(() => {});
   veille = null;
   $("volume").value = 0;
@@ -1333,7 +1428,7 @@ function cordeSuivanteAccord() {
 
 function analyserAccordage(res, volume) {
   if (!accordageEnCours) return;
-  if (!res || volume < 0.004) {
+  if (!res || volume < seuil / 2) {
     if (++trous > 25) mesures = []; // silence d’une seconde : on repart
     if (trous === 100) // quatre secondes sans note reconnue
       messageAccord("Pas encore de son. Approchez le téléphone et pincez la corde franchement.");
