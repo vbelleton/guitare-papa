@@ -591,6 +591,38 @@
   #ecran-morceaux .commandes { margin-top: 12px; }
   #ecran-morceaux .commandes .bouton { flex: 0 1 auto; min-height: 52px; font-size: 1.05rem; padding: 10px 22px; }
   @media (max-width: 720px) { #attendue { font-size: 1.2rem; } }
+  /* Découvrir */
+  .conseil { padding: 10px 16px; border-radius: 14px; background: #fff4d9; border: 1px solid #ebcf8c; }
+  .conseil p { margin: 4px 0; font-size: .98rem; line-height: 1.4; }
+  #jeu-message { margin: 10px 4px; text-align: center; font-weight: 800; color: var(--doux); }
+  .manche-touche { flex: 1 1 0 !important; min-height: 110px; display: flex; gap: 6px; padding: 8px; border-radius: 16px; background: #5a3a28; }
+  .corde-touche { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; padding: 6px 0; border: 0; border-radius: 10px; background: transparent; color: #fff8e8; font: 800 1rem/1 system-ui, sans-serif; cursor: pointer; }
+  .corde-touche .fil { flex: 1; width: 2px; margin-bottom: 8px; border-radius: 4px; background: #f3dfb0; }
+  .corde-touche.c1 .fil { width: 9px; } .corde-touche.c2 .fil { width: 7px; } .corde-touche.c3 .fil { width: 6px; }
+  .corde-touche.c4 .fil { width: 4px; } .corde-touche.c5 .fil { width: 3px; }
+  .corde-touche.vibre .fil { animation: vibre .6s ease-out; }
+  .corde-touche.bonne { background: var(--vert); }
+  .corde-touche.mauvaise { background: var(--brique); }
+  @keyframes vibre { 0%, 40% { transform: translateX(-4px); } 20%, 60% { transform: translateX(4px); } 80% { transform: translateX(-2px); } 100% { transform: none; } }
+  .son-aide { margin: 6px 0; text-align: center; font-size: .82rem; color: var(--doux); }
+  .cordes-etat { gap: 6px; }
+  .cordes-etat li { padding: 0; border: 0; background: none; }
+  .cordes-etat button { min-width: 44px; min-height: 40px; padding: 4px 10px; border: 2px solid var(--bord); border-radius: 999px; background: #fffdf8; color: var(--doux); font: 800 .9rem/1 system-ui, sans-serif; cursor: pointer; }
+  .cordes-etat button.actuelle, .cordes-etat button.choisie { border-color: var(--rouge); color: var(--rouge-fonce); background: #fff4d9; }
+  .cordes-etat button.accordee { border-color: var(--vert); color: var(--vert); background: var(--vert-fond); }
+  .bravo-etoiles { font-size: 2.4rem; color: var(--or); letter-spacing: .1em; }
+  .bravo.fete .bravo-emoji { animation: fete .8s ease 3; }
+  @keyframes fete { 50% { transform: scale(1.5) rotate(12deg); } }
+  @media (max-width: 720px) {
+    .nav-etape { flex-direction: column; gap: 2px; font-size: .82rem !important; padding: 3px 0; }
+    .nav-etape .numero { width: 1.35rem; height: 1.35rem; font-size: .78rem; }
+    .cordes-etat { flex-wrap: nowrap; gap: 3px; }
+    .cordes-etat li { flex: 1; }
+    .cordes-etat button { width: 100%; min-width: 0; padding: 4px 0; font-size: .8rem; }
+    .discret { line-height: 1.3; }
+  }
+  @media (max-width: 720px) and (max-height: 760px) { .son-aide { display: none; } }
+  @media (max-height: 600px) { #accordage-schema { display: none; } }
   @media print {
     body { background: #fff; font-size: 16px; }
     .commandes, .discret, .micro-note, details.aide, .carte-badge { display: none !important; }
@@ -611,17 +643,34 @@
   </header>
 
   <nav class="nav-etapes" aria-label="Étapes">
-    <button type="button" class="nav-etape actif" data-ecran="accordage" aria-pressed="true"><span class="numero">1</span> Accorder</button>
-    <button type="button" class="nav-etape" data-ecran="morceaux" aria-pressed="false"><span class="numero">2</span> Morceau</button>
-    <button type="button" class="nav-etape" data-ecran="jouer" aria-pressed="false"><span class="numero">3</span> Jouer</button>
+    <button type="button" class="nav-etape" data-ecran="decouvrir" aria-pressed="false"><span class="numero">1</span> Découvrir</button>
+    <button type="button" class="nav-etape actif" data-ecran="accordage" aria-pressed="true"><span class="numero">2</span> Accorder</button>
+    <button type="button" class="nav-etape" data-ecran="morceaux" aria-pressed="false"><span class="numero">3</span> Morceau</button>
+    <button type="button" class="nav-etape" data-ecran="jouer" aria-pressed="false"><span class="numero">4</span> Jouer</button>
   </nav>
 
   <main>
+    <section class="bloc ecran" id="ecran-decouvrir" aria-labelledby="titre-decouvrir">
+      <h2 id="titre-decouvrir"><span class="numero">1</span>Découvrez votre guitare</h2>
+      <div class="conseil">
+        <strong id="conseil-titre"></strong>
+        <p id="conseil-texte"></p>
+        <button id="conseil-suivant" class="lien-bouton" type="button"></button>
+      </div>
+      <p id="jeu-message" role="status" aria-live="polite">Touchez une corde pour l’entendre.</p>
+      <div id="manche-touche" class="manche-touche"></div>
+      <p class="son-aide">Pas de son ? Montez le volume et coupez le mode silencieux du téléphone.</p>
+      <div class="commandes">
+        <button id="jeu-bouton" class="bouton" type="button">🎯 Jouer au jeu des cordes</button>
+        <button id="je-commence" class="bouton principal" type="button">Accorder ma guitare →</button>
+      </div>
+    </section>
+
     <section class="bloc ecran actif" id="ecran-accordage" aria-labelledby="titre-accordage">
-      <h2 id="titre-accordage"><span class="numero">1</span>Accordez votre guitare</h2>
+      <h2 id="titre-accordage"><span class="numero">2</span>Accordez votre guitare</h2>
       <p class="accordage-intro">Une corde désaccordée sonne faux même quand vous jouez juste. On vérifie les six cordes, une par une, tranquillement. Si votre guitare vient d’être accordée, passez directement aux morceaux.</p>
       <p class="accordage-etat" id="accordage-etat" hidden></p>
-      <ul class="cordes-etat" id="cordes-etat" aria-label="État des six cordes"></ul>
+      <ul class="cordes-etat" id="cordes-etat" aria-label="Choisir la corde, ou la reconnaissance automatique"></ul>
       <div class="commandes">
         <button id="accordage-demarrer" class="bouton principal" type="button">🎤 Commencer l’accordage</button>
         <button id="accordage-ecouter" class="bouton" type="button">🔊 Écouter cette corde</button>
@@ -629,6 +678,7 @@
         <button id="aller-morceaux" class="bouton" type="button">Voir les morceaux →</button>
       </div>
       <div class="discret"><button id="accordage-arreter" class="lien-bouton" type="button" hidden>Arrêter l’accordage</button></div>
+      <div id="accordage-message" role="status" aria-live="polite">Quand vous êtes prêt, commencez l’accordage. Chrome demandera l’autorisation du micro : cliquez sur « Autoriser ».</div>
       <div class="accordage-panneau">
         <div class="carte-note attendue">
           <div class="etiquette">Corde à accorder</div>
@@ -645,11 +695,10 @@
           <div class="reperes"><span>trop grave</span><span>juste</span><span>trop aigu</span></div>
         </div>
       </div>
-      <div id="accordage-message" role="status" aria-live="polite">Quand vous êtes prêt, commencez l’accordage. Chrome demandera l’autorisation du micro : cliquez sur « Autoriser ».</div>
     </section>
 
     <section class="bloc ecran" id="ecran-morceaux" aria-labelledby="titre-morceaux">
-      <h2 id="titre-morceaux"><span class="numero">2</span>Choisissez votre morceau</h2>
+      <h2 id="titre-morceaux"><span class="numero">3</span>Choisissez votre morceau</h2>
       <div id="exercices" class="cartes"></div>
       <div class="commandes"><button id="aller-jouer" class="bouton principal" type="button">▶ Jouer ce morceau →</button></div>
     <details class="aide">
@@ -666,7 +715,7 @@
     </section>
 
     <section class="bloc ecran" id="ecran-jouer" aria-labelledby="titre-jouer">
-      <h2 id="titre-jouer"><span class="numero">3</span>Jouez la note montrée</h2>
+      <h2 id="titre-jouer"><span class="numero">4</span>Jouez la note montrée</h2>
       <p id="astuce" class="astuce"></p>
 
       <div class="panneau">
@@ -698,7 +747,7 @@
         <button id="micro" class="bouton principal" type="button">🎤 2. Activer le micro</button>
         <button id="recommencer" class="bouton" type="button">↺ Recommencer le morceau</button>
       </div>
-      <div class="discret"><button id="passer" class="lien-bouton" type="button">Je n’y arrive pas, passer cette note →</button> · <button id="changer-morceau" class="lien-bouton" type="button">Choisir un autre morceau</button></div>
+      <div class="discret"><button id="passer" class="lien-bouton" type="button">Je n’y arrive pas, passer cette note →</button> · <button id="changer-morceau" class="lien-bouton" type="button">Choisir un autre morceau</button> · <button id="demo" class="lien-bouton" type="button">▶ Écouter tout l’air</button></div>
       <p class="micro-note">Quand vous activerez le micro, Chrome demandera l’autorisation : cliquez sur « Autoriser ». Le micro sert seulement à reconnaître la note, rien n’est enregistré.</p>
 
       <p class="legende-partition">La tablature sert à suivre : rectangle doré = note à jouer, chiffre = case, <strong>0</strong> = sans appuyer.</p>
@@ -709,6 +758,7 @@
 
       <section id="bravo" class="bravo" hidden aria-live="polite">
         <div class="bravo-emoji">🎉</div>
+        <div id="bravo-etoiles" class="bravo-etoiles"></div>
         <h3 id="bravo-titre">Bravo !</h3>
         <p id="bravo-texte"></p>
         <p id="bravo-stats" class="bravo-stats"></p>
@@ -1059,6 +1109,7 @@ let reussies = 0, notesPassees = 0;
 let ecranActuel = "accordage";
 function montrerEcran(nom) {
   if (nom !== "accordage") quitterAccordage();
+  if (ecranActuel === "decouvrir" && nom !== "decouvrir") { progression._decouvert = true; sauverProgression(); }
   ecranActuel = nom;
   document.querySelectorAll(".ecran").forEach((e) =>
     e.classList.toggle("actif", e.id === "ecran-" + nom));
@@ -1078,6 +1129,9 @@ document.querySelectorAll(".nav-etape").forEach((b) =>
 $("aller-morceaux").onclick = () => montrerEcran("morceaux");
 $("changer-morceau").onclick = () => montrerEcran("morceaux");
 $("aller-jouer").onclick = () => montrerEcran("jouer");
+
+const etoiles = (n) => "★".repeat(n) + "☆".repeat(3 - n);
+let serie = 0;
 
 // ---------- Choix des morceaux ----------
 function construireCartes() {
@@ -1107,7 +1161,8 @@ function majCartes() {
     const badge = b.querySelector(".carte-badge");
     const deja = estReussi(EXERCICES[i].id);
     const aReprendre = !deja && !!positionDe(EXERCICES[i].id);
-    badge.textContent = deja ? "Déjà réussi ✓" : (aReprendre ? "À reprendre" : EXERCICES[i].badge);
+    const n = (progression._etoiles || {})[EXERCICES[i].id] || 0;
+    badge.textContent = aReprendre ? "À reprendre" : n ? etoiles(n) : deja ? "Déjà réussi ✓" : EXERCICES[i].badge;
     badge.classList.toggle("reussi", deja);
   });
 }
@@ -1121,6 +1176,7 @@ function boutonsPrets(prets) {
 
 function charger(i) {
   quitterAccordage();
+  serie = 0;
   exercice = i;
   notes = []; index = 0; termine = false; reussies = 0; notesPassees = 0;
   progression._dernier = EXERCICES[i].id;
@@ -1185,8 +1241,8 @@ function majProgression() {
   if (barre) { barre.setAttribute("aria-valuemax", String(total)); barre.setAttribute("aria-valuenow", String(fait)); }
 }
 
-function placerCurseur() {
-  const c = $("curseur"), n = notes[index];
+function placerCurseur(k) {
+  const c = $("curseur"), n = notes[Number.isInteger(k) ? k : index];
   const b = n && api.boundsLookup && api.boundsLookup.findBeat(n.beat);
   if (!b) { c.hidden = true; return; }
   const r = b.barBounds.visualBounds, v = b.visualBounds;
@@ -1263,6 +1319,11 @@ function terminer() {
   const reussite = reussies * 2 >= total;
   if (reussite && !estReussi(EXERCICES[exercice].id))
     progression[EXERCICES[exercice].id] = new Date().toISOString().slice(0, 10);
+  const gagnees = reussies >= total * 0.9 ? 3 : reussies >= total * 0.7 ? 2 : reussite ? 1 : 0;
+  if (!progression._etoiles) progression._etoiles = {};
+  progression._etoiles[EXERCICES[exercice].id] = Math.max(gagnees, progression._etoiles[EXERCICES[exercice].id] || 0);
+  $("bravo-etoiles").textContent = gagnees ? etoiles(gagnees) : "";
+  $("bravo").classList.toggle("fete", reussite);
   delete progression._positions[EXERCICES[exercice].id];
   sauverProgression();
   $("reprise").hidden = true; // l’accueil de la visite ne doit pas contredire la réussite
@@ -1287,6 +1348,7 @@ function terminer() {
 function passerNote() {
   if (!notes.length || index >= notes.length || termine) return;
   quitterAccordage();
+  serie = 0;
   notesPassees++;
   index++;
   reinitialiserDetection();
@@ -1324,7 +1386,8 @@ function analyser(res, volume) {
   $("aiguille").style.left = 50 + Math.max(-50, Math.min(50, ecart / 2)) + "%";
   if (Math.abs(ecart) <= TOLERANCE) {
     const accord = Math.abs(ecart) > 20 ? (ecart > 0 ? " (un tout petit peu haut)" : " (un tout petit peu bas)") : "";
-    message("✔ Bravo, c’est juste !" + accord, "juste");
+    serie++;
+    message("✔ Bravo, c’est juste !" + accord + (serie >= 3 ? " " + serie + " à la suite 🔥" : ""), "juste");
     const carte = document.querySelector(".carte-note.attendue");
     carte.classList.remove("reussie"); void carte.offsetWidth; carte.classList.add("reussie");
     reussies++;
@@ -1368,6 +1431,9 @@ async function demarrerMicro() {
   occupe = true;
   $("micro").disabled = true;
   try {
+    // iPhone : Safari ne démarre le son que pendant le toucher. On le crée donc avant de demander le micro.
+    contexte = new (window.AudioContext || window.webkitAudioContext)();
+    contexte.resume().catch(() => {});
     try {
       flux = await navigator.mediaDevices.getUserMedia({
         audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
@@ -1375,16 +1441,17 @@ async function demarrerMicro() {
     } catch (e) {
       if (e && e.name === "NotAllowedError") message("Le micro est refusé pour l’instant. Cliquez sur l’icône à gauche de l’adresse dans Chrome, autorisez le micro, puis réessayez.", "faux");
       else message("Aucun micro utilisable n’a été trouvé. Vous pouvez quand même écouter les notes et avancer à votre rythme.", "faux");
+      contexte.close().catch(() => {});
+      contexte = null;
       return false;
     }
-    contexte = new (window.AudioContext || window.webkitAudioContext)();
-    try {
-      await contexte.resume();
-    } catch (e) {
+    // Ne jamais attendre sans fin : au bout d’une seconde et demie, on le dit.
+    await Promise.race([contexte.resume().catch(() => {}), new Promise((ok) => setTimeout(ok, 1500))]);
+    if (contexte.state !== "running") {
       flux.getTracks().forEach((t) => t.stop());
       contexte.close().catch(() => {});
       flux = contexte = null;
-      message("Impossible d’initialiser l’audio. Réessayez tranquillement.", "faux");
+      message("Le son n’a pas démarré. Touchez à nouveau le bouton du micro.", "faux");
       return false;
     }
     const noeud = contexte.createAnalyser();
@@ -1498,6 +1565,18 @@ const CORDES_ACCORD = [
 let cordeAccord = 0, accordageEnCours = false;
 // Une vraie corde tremble et s’éteint vite : on juge sur les dernières mesures, pas sur une suite parfaite.
 let mesures = [], trous = 0, derniereAccordee = null;
+// Automatique : la page reconnaît la corde. Toucher une pastille l’impose.
+let accordAuto = true, candidate = -1, vues = 0;
+
+// La corde à vide la plus proche ; null si le son est trop loin de toute corde pour conseiller sans risque.
+function cordeEntendue(exact) {
+  const proche = (x) => CORDES_ACCORD.reduce((m, c, i) => (Math.abs(x - c.midi) < Math.abs(x - CORDES_ACCORD[m].midi) ? i : m), 0);
+  let i = proche(exact);
+  if (Math.abs(exact - CORDES_ACCORD[i].midi) <= 1.8) return { i, exact };
+  i = proche(exact - 12); // grave entendue une octave trop haut
+  if (Math.abs(exact - 12 - CORDES_ACCORD[i].midi) <= 1) return { i, exact: exact - 12 };
+  return null;
+}
 const cordesAccordees = new Set();
 
 function messageAccord(texte, classe) {
@@ -1506,9 +1585,21 @@ function messageAccord(texte, classe) {
 }
 
 function majCordesEtat() {
-  $("cordes-etat").innerHTML = CORDES_ACCORD.map((c, i) =>
-    '<li class="' + (cordesAccordees.has(i) ? "accordee" : i === cordeAccord && accordageEnCours ? "actuelle" : "") + '">' +
-    c.nom + (cordesAccordees.has(i) ? " ✓" : "") + "</li>").join("");
+  $("cordes-etat").innerHTML =
+    '<li><button type="button" data-corde="auto" class="' + (accordAuto ? "choisie" : "") + '">Auto</button></li>' +
+    CORDES_ACCORD.map((c, i) =>
+      '<li><button type="button" data-corde="' + i + '" aria-label="Accorder la corde ' + c.corde + '" class="' +
+      [cordesAccordees.has(i) ? "accordee" : "", i === cordeAccord && (!accordAuto || accordageEnCours) ? "actuelle" : ""].join(" ") + '">' +
+      c.nom + (cordesAccordees.has(i) ? " ✓" : "") + "</button></li>").join("");
+}
+
+function choisirCorde(valeur) {
+  accordAuto = valeur === "auto";
+  if (!accordAuto) cordeAccord = +valeur;
+  derniereAccordee = null; candidate = -1; vues = 0;
+  afficherCordeAccord();
+  messageAccord(accordAuto ? "Jouez n’importe quelle corde à vide, je la reconnais."
+    : "Jouez la corde " + CORDES_ACCORD[cordeAccord].corde + ", " + CORDES_ACCORD[cordeAccord].desc + ", à vide.");
 }
 
 function afficherCordeAccord() {
@@ -1526,7 +1617,8 @@ async function demarrerAccordage() {
   if (accordageEnCours) return;
   accordageEnCours = true;
   mode = "accordage";
-  cordeAccord = 0;
+  if (accordAuto) cordeAccord = 0;
+  candidate = -1; vues = 0;
   derniereAccordee = null;
   cordesAccordees.clear();
   afficherCordeAccord();
@@ -1540,8 +1632,10 @@ async function demarrerAccordage() {
     return;
   }
   if (!accordageEnCours) return;
-  message("Accordage en cours, à l’étape 1. Pour jouer, passez à l’étape 2 ou 3, en haut de la page.", "");
-  messageAccord("Jouez la corde mi grave, la plus grosse, à vide. Je vous dirai si elle est trop grave, trop aiguë, ou juste.");
+  message("Accordage en cours. Pour jouer, touchez « Morceau » ou « Jouer » en haut de la page.", "");
+  messageAccord(accordAuto
+    ? "Jouez n’importe quelle corde à vide : je la reconnais et je vous dis si elle est juste."
+    : "Jouez la corde " + CORDES_ACCORD[cordeAccord].corde + " à vide.");
 }
 
 function quitterAccordage() {
@@ -1560,7 +1654,7 @@ function arreterAccordage(annoncer) {
       : "1. Écoutez la note si vous voulez. 2. Activez le micro. 3. Jouez la corde montrée par le point doré.", "");
   if (annoncer !== false)
     messageAccord(flux
-      ? "Accordage arrêté. Le micro reste allumé pour les morceaux, aux étapes 2 et 3."
+      ? "Accordage arrêté. Le micro reste allumé pour les morceaux, dans « Jouer »."
       : "Accordage arrêté. Vous pouvez le reprendre quand vous voulez.");
 }
 
@@ -1570,18 +1664,19 @@ function terminerAccordage() {
     progression._accordage = new Date().toISOString().slice(0, 10);
     sauverProgression();
     $("accordage-etat").hidden = false;
-    $("accordage-etat").textContent = "✓ Guitare accordée. Vous pouvez jouer les morceaux, à l’étape 2.";
+    $("accordage-etat").textContent = "✓ Guitare accordée. Vous pouvez jouer les morceaux, dans « Morceau ».";
   }
   if (contexte) muetJusqua = contexte.currentTime + 2.0;
   arreterAccordage(false);
   messageAccord(toutes
-    ? "🎉 Votre guitare est accordée, les six cordes sont justes. Choisissez un morceau à l’étape 2, le micro est déjà allumé."
+    ? "🎉 Votre guitare est accordée, les six cordes sont justes. Choisissez un morceau dans « Morceau », le micro est déjà allumé."
     : "Accordage terminé pour cette fois : " + cordesAccordees.size + " corde" + (cordesAccordees.size > 1 ? "s" : "") +
       " juste" + (cordesAccordees.size > 1 ? "s" : "") + " sur 6. Vous pouvez recommencer l’accordage quand vous voulez, ou jouer les morceaux.",
     toutes ? "juste" : "");
 }
 
 function cordeSuivanteAccord() {
+  accordAuto = false;
   if (cordeAccord >= CORDES_ACCORD.length - 1) { terminerAccordage(); return; }
   cordeAccord++;
   afficherCordeAccord();
@@ -1591,9 +1686,32 @@ function cordeSuivanteAccord() {
 
 function analyserAccordage(res, volume) {
   if (!accordageEnCours) return;
-  if (!res || volume < 0.004) { if (++trous > 25) mesures = []; return; } // silence d’une seconde : on repart
+  if (!res || volume < 0.004) {
+    if (++trous > 25) mesures = []; // silence d’une seconde : on repart
+    if (trous === 100) // quatre secondes sans note reconnue
+      messageAccord("Je n’entends pas encore de note. Approchez l’appareil de la guitare, puis pincez la corde bien franchement.", "faux");
+    return;
+  }
+  let exact = 69 + 12 * Math.log2(res.freq / 440);
+  if (accordAuto) {
+    const vu = cordeEntendue(exact);
+    if (!vu) {
+      trous = 0; mesures = []; vues = 0;
+      $("accordage-entendue").textContent = nomNote(Math.round(exact));
+      messageAccord("Je ne reconnais pas la corde. Touchez son nom au-dessus, puis rejouez-la.", "faux");
+      return;
+    }
+    exact = vu.exact;
+    if (vu.i !== cordeAccord) { // on ne change de corde qu’après plusieurs mesures d’accord
+      vues = vu.i === candidate ? vues + 1 : 1;
+      candidate = vu.i;
+      if (vues < 4) return;
+      cordeAccord = vu.i;
+      afficherCordeAccord();
+    }
+    vues = 0;
+  }
   const c = CORDES_ACCORD[cordeAccord];
-  const exact = 69 + 12 * Math.log2(res.freq / 440);
   let ecart = (exact - c.midi) * 100; // en cents : 100 = un demi-ton
   // La corde précédente résonne encore : ce n’est pas une erreur.
   const reste = derniereAccordee === null ? null : Math.abs(exact - derniereAccordee);
@@ -1617,9 +1735,10 @@ function analyserAccordage(res, volume) {
   if (Math.abs(milieu) <= 15) {
     const proches = mesures.filter((e) => Math.abs(e - milieu) <= 15).length;
     if (mesures.length >= 6 && proches >= mesures.length * 0.6) validerCordeAccord();
-    else messageAccord("C’est juste, laissez-la sonner encore un instant…", "juste");
+    else if (!cordesAccordees.has(cordeAccord)) messageAccord("C’est juste, laissez-la sonner encore un instant…", "juste");
     return;
   }
+  if (cordesAccordees.delete(cordeAccord)) majCordesEtat(); // elle s’est désaccordée
   const beaucoup = Math.abs(milieu) > 50;
   messageAccord(milieu < 0
     ? (beaucoup ? "Trop grave. " : "Un tout petit peu trop grave. ") +
@@ -1632,16 +1751,26 @@ function analyserAccordage(res, volume) {
 // Même retour pour les six cordes, la dernière comprise : message, pastille verte et éclair.
 function validerCordeAccord() {
   const c = CORDES_ACCORD[cordeAccord];
+  if (accordAuto && cordesAccordees.has(cordeAccord)) {
+    messageAccord("✔ La corde " + c.corde + " est juste. Jouez-en une autre.", "juste");
+    return;
+  }
   cordesAccordees.add(cordeAccord);
-  derniereAccordee = c.midi;
+  if (!accordAuto) derniereAccordee = c.midi;
   if (contexte) muetJusqua = contexte.currentTime + 0.9;
   const carte = $("accordage-cible").closest(".carte-note");
   carte.classList.remove("reussie"); void carte.offsetWidth; carte.classList.add("reussie");
-  if (cordeAccord >= CORDES_ACCORD.length - 1) {
+  if (accordAuto ? cordesAccordees.size === CORDES_ACCORD.length : cordeAccord >= CORDES_ACCORD.length - 1) {
     terminerAccordage();
     $("accordage-cible").textContent = c.nom + " ✓";
     $("accordage-aiguille").style.left = "50%";
     messageAccord("✔ Corde " + c.corde + " accordée. " + $("accordage-message").textContent, "juste");
+    return;
+  }
+  if (accordAuto) {
+    mesures = [];
+    majCordesEtat();
+    messageAccord("✔ Corde " + c.corde + " accordée (" + cordesAccordees.size + " sur 6). Jouez-en une autre.", "juste");
     return;
   }
   cordeAccord++;
@@ -1663,6 +1792,7 @@ $("micro").onclick = demarrer;
 $("accordage-demarrer").onclick = demarrerAccordage;
 $("accordage-arreter").onclick = () => arreterAccordage(true);
 $("accordage-ecouter").onclick = ecouterCordeAccord;
+$("cordes-etat").onclick = (e) => { const b = e.target.closest("button"); if (b) choisirCorde(b.dataset.corde); };
 $("accordage-suivante").onclick = () => { if (accordageEnCours) cordeSuivanteAccord(); else demarrerAccordage(); };
 afficherCordeAccord();
 if (progression._accordage) {
@@ -1695,6 +1825,159 @@ majCartes();
   }
   charger(choix);
 })();
+
+</script>
+<script>
+// ---------- Découvrir : conseils, cordes à toucher, petit jeu ----------
+const CONSEILS = [
+  ["🪑 Tenez la guitare", "Assis, la guitare sur la cuisse droite, le manche vers la gauche. La plus grosse corde est en haut, près de votre visage."],
+  ["✋ Main gauche", "Elle appuie sur le manche avec le bout d’un doigt, juste avant la petite barre en métal. Pas besoin de serrer fort."],
+  ["👍 Main droite", "Elle fait sonner la corde avec le pouce, au milieu du corps de la guitare. Une seule corde à la fois."],
+];
+const RANGS = ["la plus grosse", "la deuxième plus grosse", "la troisième plus grosse", "la troisième plus fine", "la deuxième plus fine", "la plus fine"];
+let conseil = 0, jeu = null;
+
+function afficherConseil() {
+  $("conseil-titre").textContent = CONSEILS[conseil][0];
+  $("conseil-texte").textContent = CONSEILS[conseil][1];
+  $("conseil-suivant").textContent = "Conseil " + (conseil + 1) + " sur " + CONSEILS.length + " · suivant →";
+}
+
+function messageJeu(texte, classe) {
+  $("jeu-message").textContent = texte;
+  $("jeu-message").className = classe || "";
+}
+
+function sonner(i) {
+  try { jouerUnSon(freqDe(CORDES_ACCORD[i].midi)); }
+  catch (e) { messageJeu("Le son n’a pas pu être joué.", "faux"); }
+  if (contexte) muetJusqua = contexte.currentTime + 2.0;
+}
+
+function vibrer(bouton, classe) {
+  bouton.classList.remove("vibre", "bonne", "mauvaise");
+  void bouton.offsetWidth;
+  bouton.classList.add("vibre");
+  if (classe) bouton.classList.add(classe);
+}
+
+function toucherCorde(i, bouton) {
+  sonner(i);
+  if (!jeu) {
+    vibrer(bouton);
+    messageJeu("Corde " + CORDES[i] + " : " + RANGS[i] + ".");
+    return;
+  }
+  if (jeu.attente) return;
+  const voulue = jeu.ordre[jeu.tour];
+  if (i !== voulue) {
+    jeu.rate = true;
+    vibrer(bouton, "mauvaise");
+    messageJeu("Ça, c’est la corde " + CORDES[i] + ". Cherchez la corde " + CORDES[voulue] + ".", "faux");
+    return;
+  }
+  vibrer(bouton, "bonne");
+  if (!jeu.rate) jeu.score++;
+  jeu.tour++; jeu.rate = false; jeu.attente = true;
+  messageJeu("✔ Oui, c’est la corde " + CORDES[i] + " !", "juste");
+  const partie = jeu;
+  setTimeout(() => {
+    if (jeu !== partie) return;
+    jeu.attente = false;
+    if (jeu.tour < jeu.ordre.length) demanderCorde();
+    else finirJeu();
+  }, 900);
+}
+
+function demanderCorde() {
+  messageJeu("Question " + (jeu.tour + 1) + " sur 6 : touchez la corde " + CORDES[jeu.ordre[jeu.tour]] + ".");
+}
+
+function commencerJeu() {
+  if (jeu) { jeu = null; $("jeu-bouton").textContent = "🎯 Jouer au jeu des cordes"; messageJeu("Touchez une corde pour l’entendre."); return; }
+  const ordre = [0, 1, 2, 3, 4, 5];
+  for (let i = ordre.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [ordre[i], ordre[j]] = [ordre[j], ordre[i]]; }
+  jeu = { ordre, tour: 0, score: 0, rate: false, attente: false };
+  $("jeu-bouton").textContent = "Arrêter le jeu";
+  demanderCorde();
+}
+
+function finirJeu() {
+  const s = jeu.score;
+  jeu = null;
+  progression._jeu = Math.max(progression._jeu || 0, s);
+  sauverProgression();
+  $("jeu-bouton").textContent = "🎯 Rejouer au jeu des cordes";
+  messageJeu("🎉 " + s + " sur 6 du premier coup. " + (s === 6 ? "Vous connaissez toutes vos cordes !" : "Rejouez, elles vont vite devenir familières."), "juste");
+}
+
+function construireCordes() {
+  const hote = $("manche-touche");
+  CORDES.forEach((nom, i) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "corde-touche c" + (i + 1);
+    b.setAttribute("aria-label", "Corde " + nom + ", " + RANGS[i]);
+    b.innerHTML = '<span class="fil"></span><span class="fil-nom">' + CORDES_ACCORD[i].nom + "</span>";
+    b.addEventListener("click", () => toucherCorde(i, b));
+    hote.appendChild(b);
+  });
+}
+
+// ---------- Écouter tout l’air, le curseur suit ----------
+let demo = null;
+
+function arreterDemo() {
+  if (!demo) return;
+  clearTimeout(demo);
+  demo = null;
+  $("demo").textContent = "▶ Écouter tout l’air";
+  if (contexte) muetJusqua = contexte.currentTime + 2.0;
+  if (!termine && notes[index]) {
+    afficherAttendue();
+    message("À vous ! Jouez la corde montrée par le point doré.", "");
+  }
+}
+
+function lancerDemo() {
+  if (demo) { arreterDemo(); return; }
+  if (!notes.length) return;
+  quitterAccordage();
+  $("bravo").hidden = true;
+  $("demo").textContent = "■ Arrêter l’écoute";
+  let k = 0;
+  const pas = () => {
+    if (k >= notes.length) { arreterDemo(); return; }
+    const { fret, string, realValue } = notes[k].note;
+    $("attendue").textContent = "Corde " + CORDES[string - 1];
+    $("position").textContent = fret === 0 ? "sans appuyer" : "case " + fret;
+    dessinerSchema(string, fret);
+    placerCurseur(k);
+    message("Écoutez : note " + (k + 1) + " sur " + notes.length + "…", "");
+    if (contexte) muetJusqua = contexte.currentTime + 3.0;
+    jouerUnSon(freqDe(realValue));
+    k++;
+    demo = setTimeout(pas, 750);
+  };
+  pas();
+}
+
+// Toute autre action arrête l’écoute.
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("button");
+  if (demo && b && b.id !== "demo") arreterDemo();
+}, true);
+
+// ---------- Démarrage ----------
+construireCordes();
+afficherConseil();
+$("conseil-suivant").onclick = () => { conseil = (conseil + 1) % CONSEILS.length; afficherConseil(); };
+$("jeu-bouton").onclick = commencerJeu;
+$("je-commence").onclick = () => { progression._decouvert = true; sauverProgression(); montrerEcran("accordage"); };
+$("demo").onclick = lancerDemo;
+// Première visite : on commence par découvrir.
+if (!progression._decouvert && !progression._accordage && !nbReussis() && !EXERCICES.some((e) => positionDe(e.id)))
+  montrerEcran("decouvrir");
 
 </script>
 </body>
