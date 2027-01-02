@@ -70,6 +70,26 @@ h2{margin:0}
 #accordage-demarrer,#accordage-arreter,#aller-morceaux{grid-column:1/-1}
 #ecran-jouer:has(#bravo:not([hidden]))>:not(#bravo,h2){visibility:hidden}
 
+/* Accords */
+#accords-choix{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+#accords-choix button{min-height:48px;padding:2px;border:2px solid var(--bord);border-radius:12px;background:#fffdf8;font-weight:800;font-size:.9375rem;line-height:1.15}
+#accords-choix button small{display:block;font-size:.9375rem;font-weight:700}
+#accords-choix button small:empty{display:none}
+#accords-choix button[aria-pressed="true"]{border:4px solid var(--rouge);background:#fff4d9;color:var(--rouge-fonce)}
+#accord-nom{text-align:center;font:800 1.375rem/1.1 Georgia,serif;color:var(--rouge-fonce)}
+#accord-schema{width:100%;max-width:20rem;margin:0 auto}
+.accord-grille{display:grid;grid-template-columns:3.4rem repeat(6,1fr)}
+.accord-grille .schema-case{height:30px}
+.accord-grille .schema-case.haut{border-top:5px solid var(--encre)}
+.accord-grille .courante{background-color:#f6dc97}
+.accord-marque{text-align:center;font-weight:800;min-height:1.2em;line-height:1.2}
+.accord-grille .schema-nom{text-align:center}
+.accord-doigt{position:absolute;left:50%;top:50%;width:26px;height:26px;transform:translate(-50%,-50%);display:grid;place-items:center;border-radius:50%;background:var(--rouge);color:#fff;font-weight:800;font-size:.9375rem;z-index:1}
+#accord-doigts{text-align:center;font-size:.9375rem;line-height:1.3}
+#accord-message{text-align:center;font-weight:800;font-size:1.25rem;line-height:1.25}
+#accord-enchainer,#accord-arreter{grid-column:1/-1}
+#vers-accords{border-color:var(--or);background:#fff4d9}
+
 /* Note à jouer : schéma à gauche, consigne à droite */
 .carte-note{padding:4px 8px;border:1px solid var(--bord);border-radius:14px;background:#fffdf8;text-align:center}
 .carte-note.attendue{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);column-gap:8px;align-content:center;align-items:center;background:#fff4d9}
@@ -149,6 +169,13 @@ details.aide[open] summary{position:sticky;top:-8px;background:var(--carte)}
 .ecran.s1 .conseil p{font-size:.9375rem}
 .ecran.s1 .carte-exercice{min-height:52px;padding:2px 10px}
 .ecran.s1 .manche-touche{min-height:80px}
+.ecran.s1 #accord-doigts{display:none}
+.ecran.s1 .accord-grille .schema-case{height:22px}
+.ecran.s1 .accord-doigt{width:20px;height:20px}
+.ecran.s2 #accord-nom{display:none}
+.ecran.s2 .accord-grille .schema-case{height:19px}
+.ecran.s2 #accord-message{font-size:1.0625rem}
+.ecran.s2 .accord-grille .schema-nom{line-height:1}
 .ecran.s2 .conseil p{display:none}
 #ecran-jouer.s2 .progres{display:none}
 .ecran.s3 .schema{display:none}
@@ -201,9 +228,18 @@ details.aide[open] summary{position:sticky;top:-8px;background:var(--carte)}
   .cartes{grid-template-columns:1fr 1fr}
   .carte-exercice{min-height:52px;padding:2px 10px}
   .ecran#ecran-morceaux{display:grid;grid-template-columns:1fr 1fr;align-content:start}
-  #ecran-morceaux>.cartes{grid-column:1/-1}
-  #ecran-morceaux>.commandes{grid-column:1;grid-row:2}
-  #ecran-morceaux>details.aide:not([open]){grid-column:2;grid-row:2;align-self:start}
+  #vers-accords{grid-column:1/-1;grid-row:1;min-height:48px}
+  #ecran-morceaux>.cartes{grid-column:1/-1;grid-row:2}
+  #ecran-morceaux>.commandes{grid-column:1;grid-row:3}
+  #ecran-morceaux>details.aide:not([open]){grid-column:2;grid-row:3;align-self:start}
+  .ecran#ecran-accords{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto minmax(0,1fr);column-gap:12px;align-content:start}
+  #accords-choix{grid-column:1;grid-row:1}
+  #ecran-accords>#accord-nom{display:none}
+  #ecran-accords>#accord-schema{grid-column:1;grid-row:2/4}
+  #ecran-accords>#accord-doigts{display:none}
+  #accord-message{grid-column:2;grid-row:1;align-self:center}
+  #ecran-accords>.commandes{grid-column:2;grid-row:2/4;align-self:start}
+  .accord-grille .schema-case{height:22px}
   .ecran#ecran-jouer{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto minmax(76px,1fr) auto auto}
   #ecran-jouer>*{grid-column:1/-1}
   #ecran-jouer>#retour{grid-column:2;grid-row:1}
@@ -276,6 +312,7 @@ details.aide[open] summary{position:sticky;top:-8px;background:var(--carte)}
 
     <section class="bloc ecran" id="ecran-morceaux" aria-labelledby="titre-morceaux">
       <h2 id="titre-morceaux" class="sr-only">Choisissez votre morceau</h2>
+      <button id="vers-accords" class="bouton" type="button">🎸 Apprendre les accords →</button>
       <div id="exercices" class="cartes"></div>
       <div class="commandes"><button id="aller-jouer" class="bouton principal" type="button">▶ Jouer ce morceau →</button></div>
     <details class="aide">
@@ -289,6 +326,22 @@ details.aide[open] summary{position:sticky;top:-8px;background:var(--carte)}
     et votre progression reste sur cet appareil, d’une visite à l’autre.<br>
     <span class="credits">Première édition, 31 décembre 2026 · Tablatures : alphaTab (MPL-2.0) · Police musicale : Bravura (SIL OFL 1.1)</span>
   </footer>
+    </section>
+
+    <section class="bloc ecran" id="ecran-accords" aria-labelledby="titre-accords">
+      <h2 id="titre-accords" class="sr-only">Les accords</h2>
+      <div id="accords-choix" aria-label="Choisir un accord"></div>
+      <p id="accord-nom"></p>
+      <div id="accord-schema" role="img"></div>
+      <p id="accord-doigts"></p>
+      <div id="accord-message" role="status" aria-live="polite"></div>
+      <div class="commandes">
+        <button id="accord-ecouter" class="bouton" type="button">🔊 Écouter l’accord</button>
+        <button id="accord-verifier" class="bouton principal" type="button">🎤 Vérifier mon accord</button>
+        <button id="accord-enchainer" class="bouton" type="button">⇄ Enchaîner</button>
+        <button id="accord-passer" class="bouton" type="button" hidden>Passer la corde →</button>
+        <button id="accord-arreter" class="bouton" type="button" hidden>Arrêter</button>
+      </div>
     </section>
 
     <section class="bloc ecran" id="ecran-jouer" aria-labelledby="titre-jouer">
@@ -730,17 +783,18 @@ let reussies = 0, notesPassees = 0;
 let ecranActuel = "accordage";
 function montrerEcran(nom, retourArriere) {
   if (nom !== "accordage") quitterAccordage();
+  if (nom !== "accords" && typeof quitterAccords === "function") quitterAccords();
   if (ecranActuel === "decouvrir" && nom !== "decouvrir") { progression._decouvert = true; sauverProgression(); }
   // Le bouton « retour » du téléphone revient à l’étape précédente au lieu de quitter la page.
   if (!history.state) history.replaceState({ ecran: nom }, "");
   else if (!retourArriere && nom !== ecranActuel) history.pushState({ ecran: nom }, "");
   ecranActuel = nom;
   document.querySelector("details.aide").open = false;
-  $("titre-ecran").textContent = { decouvrir: "Découvrir", accordage: "Accorder", morceaux: "Choisir un morceau", jouer: "Jouer" }[nom];
+  $("titre-ecran").textContent = { decouvrir: "Découvrir", accordage: "Accorder", morceaux: "Choisir un morceau", accords: "Les accords", jouer: "Jouer" }[nom];
   document.querySelectorAll(".ecran").forEach((e) =>
     e.classList.toggle("actif", e.id === "ecran-" + nom));
   document.querySelectorAll(".nav-etape").forEach((b) => {
-    const actif = b.dataset.ecran === nom;
+    const actif = b.dataset.ecran === (nom === "accords" ? "morceaux" : nom);
     b.classList.toggle("actif", actif);
     if (actif) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current");
   });
@@ -1054,22 +1108,33 @@ function analyser(res, volume, pincee) {
   const attendue = notes[index];
   if (!attendue || termine) return;
   const cible = attendue.note.realValue;
+  juger(res, volume, pincee, cible, {
+    entendu: (midi) => { $("entendue").textContent = nomNote(midi); },
+    ecart: (cents) => { $("aiguille").style.left = 50 + Math.max(-50, Math.min(50, cents / 2)) + "%"; },
+    valider,
+    faux: (midi) => signalerFaux(midi, cible),
+  });
+}
+
+// La même écoute sert aux morceaux et aux accords.
+function juger(res, volume, pincee, cible, suite) {
   if (volume < seuil && pincee == null) { libre = true; dernier = null; compteur = 0; return; }
   if (!libre) return;
   if (pincee === cible) {
-    $("entendue").textContent = nomNote(cible);
-    $("aiguille").style.left = "50%";
-    valider(0);
+    suite.entendu(cible);
+    suite.ecart(0);
+    suite.valider(0);
     return;
   }
   // La note isolée est une autre : on le dit, et la bonne note qui résonne encore ne compte pas.
   // Exception : la même note repincée ressort surtout par son octave. On la croit si quelque chose de
   // nouveau apparaît aussi sur ses harmoniques impaires (l’octave au-dessus n’en a pas) et si YIN l’entend.
-  const repincee = cible === derniere && pincee === cible + 12 && attaque && attaque.impair > 0.03 && res && Math.abs(69 + 12 * Math.log2(res.freq / 440) - cible) * 100 <= TOLERANCE;
+  const repincee = cible === derniere && pincee === cible + 12 && attaque && attaque.impair > 0.03 && res &&
+    Math.abs(69 + 12 * Math.log2(res.freq / 440) - cible) * 100 <= TOLERANCE;
   if (pincee != null && !repincee) {
     attaque.autre = true; dernier = null; compteur = 0;
-    $("entendue").textContent = nomNote(pincee);
-    signalerFaux(pincee, cible);
+    suite.entendu(pincee);
+    suite.faux(pincee);
     return;
   }
   if (!res) { dernier = null; compteur = 0; return; }
@@ -1077,16 +1142,16 @@ function analyser(res, volume, pincee) {
   const midi = Math.round(exact);
   compteur = midi === dernier ? compteur + 1 : 1;
   dernier = midi;
-  $("entendue").textContent = nomNote(midi);
+  suite.entendu(midi);
   if (compteur < STABLE) return;
 
   const ecart = (exact - cible) * 100;
-  $("aiguille").style.left = 50 + Math.max(-50, Math.min(50, ecart / 2)) + "%";
+  suite.ecart(ecart);
   // Juste après un pincement, on attend d’avoir isolé la note avant de juger.
   if (attaque && attaque.vues.length < 2) { compteur = STABLE - 1; return; }
   if (attaque && attaque.autre) return;
-  if (Math.abs(ecart) <= TOLERANCE) valider(ecart);
-  else if (compteur === STABLE) signalerFaux(midi, cible);
+  if (Math.abs(ecart) <= TOLERANCE) suite.valider(ecart);
+  else if (compteur === STABLE) suite.faux(midi);
 }
 
 // ---------- Micro ----------
@@ -1173,7 +1238,7 @@ async function demarrerMicro() {
       }
       // La note qui vient d’être pincée, isolée de celles qui résonnent : deux mesures d’accord.
       let pincee = null;
-      if (mode === "morceau" && attaque && attaque.vues.length < 2 && maintenant - attaque.t >= [0.18, 0.3][attaque.vues.length]) {
+      if (mode !== "accordage" && attaque && attaque.vues.length < 2 && maintenant - attaque.t >= [0.18, 0.3][attaque.vues.length]) {
         const n = nouvelleNote(attaque.avant, long.subarray(long.length - 8192), contexte.sampleRate);
         attaque.vues.push(n.force > 0.8 * volume ? n.midi : null);
         attaque.impair = n.impair;
@@ -1181,6 +1246,7 @@ async function demarrerMicro() {
       }
       const res = volume < seuil ? null : detectPitch(tampon, contexte.sampleRate);
       if (mode === "accordage") analyserAccordage(res, volume);
+      else if (mode === "accord") analyserAccord(res, volume, pincee);
       else analyser(res, volume, pincee);
     }, 40);
     garderAllume();
@@ -1214,6 +1280,7 @@ function arreter() {
   $("accordage-micro").textContent = "Micro éteint pour l’instant.";
   $("accordage-micro").classList.remove("ecoute");
   if (accordageEnCours) arreterAccordage(false);
+  if (typeof quitterAccords === "function" && ecranActuel === "accords") choisirAccord(accord.id);
   message("Micro coupé. Rallumez-le quand vous voulez.", "");
 }
 
@@ -1686,6 +1753,193 @@ $("demo").onclick = lancerDemo;
 // Première visite : on commence par découvrir.
 if (!progression._decouvert && !progression._accordage && !nbReussis() && !EXERCICES.some((e) => positionDe(e.id)))
   montrerEcran("decouvrir");
+
+</script>
+<script>
+// Les accords : où poser les doigts, les entendre, les vérifier corde par corde, et passer de l’un à l’autre.
+// Le micro ne sait pas juger honnêtement six cordes grattées ensemble : la vérification se fait donc une corde à la fois.
+
+// cases : de la corde mi grave à la mi aiguë ; -1 = on ne la joue pas, 0 = sans doigt. doigts : 1 index, 2 majeur, 3 annulaire.
+const ACCORDS = [
+  { id: "mim", nom: "Mi mineur", cases: [0, 2, 2, 0, 0, 0], doigts: [0, 2, 3, 0, 0, 0], avec: "lam" },
+  { id: "lam", nom: "La mineur", cases: [-1, 0, 2, 2, 1, 0], doigts: [0, 0, 2, 3, 1, 0], avec: "mim" },
+  { id: "mi", nom: "Mi", cases: [0, 2, 2, 1, 0, 0], doigts: [0, 2, 3, 1, 0, 0], avec: "la" },
+  { id: "la", nom: "La", cases: [-1, 0, 2, 2, 2, 0], doigts: [0, 0, 1, 2, 3, 0], avec: "re" },
+  { id: "re", nom: "Ré", cases: [-1, -1, 0, 2, 3, 2], doigts: [0, 0, 0, 1, 3, 2], avec: "la" },
+  { id: "do", nom: "Do", cases: [-1, 3, 2, 0, 1, 0], doigts: [0, 3, 2, 0, 1, 0], avec: "lam" },
+  { id: "sol", nom: "Sol", cases: [3, 2, 0, 0, 0, 3], doigts: [2, 1, 0, 0, 0, 3], avec: "do" },
+];
+const A_VIDE = [40, 45, 50, 55, 59, 64];
+const NOM_CORDE = ["mi grave", "la", "ré", "sol", "si", "mi aigu"];
+const NOM_DOIGT = ["", "index", "majeur", "annulaire"];
+const DUREE_CHANGEMENT = 5; // secondes par accord quand on enchaîne
+
+let accord = ACCORDS[0];
+let verif = null; // { cordes: [numéros], i, justes }
+let enchaine = null; // minuterie de l’enchaînement
+
+function messageAccords(texte, classe) {
+  $("accord-message").textContent = texte;
+  $("accord-message").className = classe || "";
+}
+
+function dessinerAccord(courante) {
+  let html = '<div class="accord-grille">';
+  html += "<div></div>" + accord.cases.map((c) => '<div class="accord-marque">' + (c < 0 ? "✕" : c === 0 ? "○" : "") + "</div>").join("");
+  for (let f = 1; f <= 3; f++) {
+    html += '<div class="schema-etiquette">case ' + f + "</div>";
+    accord.cases.forEach((c, i) => {
+      html += '<div class="schema-case c' + (i + 1) + (f === 1 ? " haut" : "") + (i === courante ? " courante" : "") + '">' +
+        (c === f ? '<span class="accord-doigt">' + accord.doigts[i] + "</span>" : "") + "</div>";
+    });
+  }
+  html += "<div></div>" + ["Mi", "La", "Ré", "Sol", "Si", "Mi"].map((n, i) =>
+    '<div class="schema-nom' + (i === courante ? " courante" : "") + '">' + n + "</div>").join("") + "</div>";
+  $("accord-schema").innerHTML = html;
+  $("accord-schema").setAttribute("aria-label", "Accord de " + accord.nom + ". " + doigtsEnClair() +
+    accord.cases.map((c, i) => (c < 0 ? " Ne pas jouer la corde " + NOM_CORDE[i] + "." : "")).join(""));
+}
+function doigtsEnClair() {
+  return accord.doigts.map((d, i) => [d, i]).filter(([d]) => d).sort((a, b) => a[0] - b[0])
+    .map(([d, i]) => d + " " + NOM_DOIGT[d] + " : corde " + NOM_CORDE[i] + ", case " + accord.cases[i] + ".").join(" ");
+}
+
+function majAccords() {
+  const reussis = progression._accords || {};
+  $("accords-choix").querySelectorAll("[data-accord]").forEach((b) => {
+    const a = b.dataset.accord;
+    b.setAttribute("aria-pressed", String(a === accord.id));
+    b.querySelector("small").textContent = a === accord.id ? (reussis[a] ? "Juste ✓" : "Choisi ✓") : reussis[a] ? "✓" : "";
+  });
+  const occupe = !!(verif || enchaine);
+  $("accords-choix").hidden = !!verif;
+  $("accord-nom").textContent = accord.nom;
+  $("accord-doigts").textContent = doigtsEnClair() + (accord.cases.includes(-1) ? " ✕ : corde à ne pas jouer." : "");
+  $("accord-doigts").hidden = occupe;
+  $("accord-ecouter").hidden = !!enchaine;
+  $("accord-verifier").hidden = occupe;
+  $("accord-enchainer").hidden = occupe;
+  $("accord-enchainer").textContent = "⇄ Enchaîner avec " + ACCORDS.find((a) => a.id === accord.avec).nom;
+  $("accord-passer").hidden = !verif;
+  $("accord-arreter").hidden = !occupe;
+}
+
+function quitterAccords() {
+  if (enchaine) clearInterval(enchaine.minuterie);
+  enchaine = null;
+  $("accord-message").setAttribute("aria-live", "polite");
+  if (verif) { verif = null; mode = "morceau"; attaque = null; }
+}
+
+function choisirAccord(id) {
+  quitterAccords();
+  accord = ACCORDS.find((a) => a.id === id);
+  messageAccords("Posez vos doigts comme sur le dessin, puis écoutez ou vérifiez.");
+  dessinerAccord();
+  majAccords();
+}
+
+function ecouterAccord() {
+  let rang = 0;
+  accord.cases.forEach((c, i) => {
+    if (c >= 0) setTimeout(() => { try { jouerUnSon(freqDe(A_VIDE[i] + c)); } catch (e) { /* pas de son : le dessin reste */ } }, 70 * rang++);
+  });
+  if (contexte) muetJusqua = contexte.currentTime + 2.5;
+}
+
+function consigneVerif() {
+  const i = verif.cordes[verif.i], c = accord.cases[i];
+  return "Jouez seulement la corde " + NOM_CORDE[i] + (c ? " (doigt " + accord.doigts[i] + " en case " + c + ")." : ", sans doigt dessus.");
+}
+
+async function verifierAccord() {
+  if (!(await demarrerMicro())) { messageAccords($("retour").textContent, "faux"); $("accord-verifier").textContent = "🎤 Réessayer le micro"; return; }
+  if (ecranActuel !== "accords") return;
+  $("accord-verifier").textContent = "🎤 Vérifier mon accord";
+  verif = { cordes: accord.cases.map((c, i) => (c >= 0 ? i : -1)).filter((i) => i >= 0), i: 0, justes: 0 };
+  mode = "accord"; libre = true; derniere = null; dernier = null; compteur = 0; attaque = null;
+  dessinerAccord(verif.cordes[0]);
+  majAccords();
+  messageAccords(consigneVerif());
+}
+
+function cordeSuivanteVerif(avant) {
+  if (++verif.i < verif.cordes.length) {
+    dessinerAccord(verif.cordes[verif.i]);
+    messageAccords(avant + consigneVerif());
+    return;
+  }
+  const { justes, cordes } = verif, reussi = justes === cordes.length;
+  verif = null; mode = "morceau"; attaque = null;
+  if (reussi) {
+    progression._accords = progression._accords || {};
+    progression._accords[accord.id] = true;
+    sauverProgression();
+  }
+  dessinerAccord();
+  majAccords();
+  messageAccords(reussi
+    ? "✔ " + accord.nom + " : chaque corde sonne juste. Grattez-les maintenant ensemble."
+    : justes + " corde" + (justes > 1 ? "s" : "") + " juste" + (justes > 1 ? "s" : "") + " sur " + cordes.length + ". Reprenez quand vous voulez.",
+    reussi ? "juste" : "");
+}
+
+function analyserAccord(res, volume, pincee) {
+  if (!verif) return;
+  const i = verif.cordes[verif.i], c = accord.cases[i], cible = A_VIDE[i] + c;
+  juger(res, volume, pincee, cible, {
+    entendu() {},
+    ecart() {},
+    valider() {
+      libre = false; attaque = null; compteur = 0; dernier = null; derniere = cible;
+      verif.justes++;
+      cordeSuivanteVerif("✔ Juste. ");
+    },
+    faux(midi) {
+      messageAccords("J’entends " + nomNote(midi) + ", il faut " + nomNote(cible) + ". " + (c
+        ? "Vérifiez le doigt " + accord.doigts[i] + ", corde " + NOM_CORDE[i] + ", case " + c + "."
+        : "La corde " + NOM_CORDE[i] + " se joue sans doigt dessus."), "faux");
+    },
+  });
+}
+
+// Passer d’un accord à l’autre : la page montre le suivant à intervalles réguliers. Elle n’écoute pas, et le dit.
+function enchainer() {
+  quitterAccords();
+  const paire = [accord, ACCORDS.find((a) => a.id === accord.avec)];
+  enchaine = { reste: DUREE_CHANGEMENT, n: 0 };
+  const dire = () => messageAccords("Grattez " + accord.nom + ". Suivant dans " + enchaine.reste + " s. La page n’écoute pas : fiez-vous à votre oreille.");
+  enchaine.minuterie = setInterval(() => {
+    if (--enchaine.reste <= 0) {
+      enchaine.reste = DUREE_CHANGEMENT;
+      accord = paire[++enchaine.n % 2];
+      dessinerAccord();
+      majAccords();
+    }
+    dire();
+  }, 1000);
+  majAccords();
+  $("accord-message").setAttribute("aria-live", "off"); // un décompte lu à chaque seconde serait pénible
+  dire();
+}
+
+$("accords-choix").innerHTML = ACCORDS.map((a) =>
+  '<button type="button" data-accord="' + a.id + '"><span>' + a.nom + "</span><small></small></button>").join("") +
+  '<button type="button" id="accord-retour">← Les airs</button>';
+$("accords-choix").onclick = (e) => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  if (b.dataset.accord) choisirAccord(b.dataset.accord);
+  else montrerEcran("morceaux");
+};
+$("vers-accords").onclick = () => montrerEcran("accords");
+$("accord-ecouter").onclick = ecouterAccord;
+$("accord-verifier").onclick = verifierAccord;
+$("accord-enchainer").onclick = enchainer;
+$("accord-passer").onclick = () => { if (verif) { libre = true; attaque = null; cordeSuivanteVerif(""); } };
+$("accord-arreter").onclick = () => choisirAccord(accord.id);
+document.addEventListener("visibilitychange", () => { if (document.hidden && (verif || enchaine)) choisirAccord(accord.id); });
+choisirAccord("mim");
 
 </script>
 </body>
